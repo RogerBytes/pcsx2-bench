@@ -1,0 +1,87 @@
+name: 🐧 Linux Builds
+
+on:
+  push:
+    branches-ignore:
+      - "l10n_master"
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build_linux_qt:
+    name: "AppImage"
+    if: github.repository != 'PCSX2/pcsx2' || github.event_name == 'pull_request'
+    uses: ./.github/workflows/linux_build_qt.yml
+    with:
+      jobName: "AppImage Build"
+      artifactPrefixName: "PCSX2-linux-Qt-x64-appimage"
+      compiler: clang
+      cmakeflags: ""
+      buildAppImage: true
+    secrets: inherit
+  build_linux_debug:
+    name: "Debug"
+    if: github.repository != 'PCSX2/pcsx2' || github.event_name == 'pull_request'
+    uses: ./.github/workflows/linux_build_qt.yml
+    with:
+      jobName: "Debug Build"
+      artifactPrefixName: "PCSX2-linux-Qt-x64-debug"
+      compiler: clang
+      cmakeflags: ""
+      buildAppImage: true
+      cmakeBuildType: Debug
+    secrets: inherit
+  build_linux_flatpak:
+    name: "Flatpak"
+    # not on bench-pine (the bench's PCSX2: its AppImage only)
+    if: (github.repository != 'PCSX2/pcsx2' || github.event_name == 'pull_request') && github.ref != 'refs/heads/bench-pine'
+    uses: ./.github/workflows/linux_build_flatpak.yml
+    with:
+      jobName: "Flatpak Build"
+      artifactPrefixName: "PCSX2-linux-Qt-x64-flatpak"
+      compiler: clang
+      cmakeflags: ""
+      publish: false
+    secrets: inherit
+
+  # The bench's AppImage (branch bench-pine) also published as a release asset ("bench-latest"): a plain download from
+  # github.com for the bench, nightly.link not needed
+  bench_release:
+    name: "Bench release"
+    if: github.ref == 'refs/heads/bench-pine' && github.event_name == 'push'
+    needs: build_linux_qt
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: PCSX2-linux-Qt-x64-appimage*
+          path: artifact
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(find artifact -name '*.AppImage' | head -1)
+          test -n "$f"
+          cp "$f" pcsx2-bench.AppImage
+          echo "${{ github.sha }}" > pcsx2-bench.sha
+          repo="${{ github.repository }}"
+          short="${GITHUB_SHA::9}"
+          built="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          # this build's own release (bench-<commit>), marked as the repository's latest: the bench takes
+          # releases/latest; the older ones stay, so a test can be made again with the PCSX2 it used
+          gh release delete "bench-$short" -R "$repo" --cleanup-tag -y >/dev/null 2>&1 || true
+          gh release create "bench-$short" -R "$repo" --target "${{ github.sha }}" --latest \
+            --title "Bench PCSX2 $short" --notes "The bench's PCSX2: bench-pine at ${{ github.sha }}, built $built." \
+            pcsx2-bench.AppImage pcsx2-bench.sha
+          gh release delete bench-latest -R "$repo" --cleanup-tag -y >/dev/null 2>&1 || true  # the old copy, gone
+          # the 10 newest bench-<commit> releases kept, the older ones deleted with their tags
+          gh release list -R "$repo" --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("bench-")) | select(.tagName != "bench-latest")] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+          while read -r old; do
+            gh release delete "$old" -R "$repo" --cleanup-tag -y || true
+          done
