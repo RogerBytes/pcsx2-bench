@@ -23,7 +23,8 @@ jobs:
     secrets: inherit
   build_linux_debug:
     name: "Debug"
-    if: github.repository != 'PCSX2/pcsx2' || github.event_name == 'pull_request'
+    # not on bench-pine (the bench needs the AppImage only)
+    if: (github.repository != 'PCSX2/pcsx2' || github.event_name == 'pull_request') && github.ref != 'refs/heads/bench-pine'
     uses: ./.github/workflows/linux_build_qt.yml
     with:
       jobName: "Debug Build"
