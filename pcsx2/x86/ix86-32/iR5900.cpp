@@ -1701,6 +1701,11 @@ void benchMemcheckLog(size_t i)
 	{
 		v[0] = fpuRegs.fpr[(op >> 16) & 0x1F].UL;
 	}
+	else if (store && (op >> 26) == 0x3E) // SQC2 (21/12: logged with the GPR's value): VU0's vector register's
+	{
+		for (int k = 0; k < 4; k++)
+			v[k] = VU0.VF[(op >> 16) & 0x1F].UL[k];
+	}
 	else if (store)
 	{
 		for (int k = 0; k < 4; k++)
