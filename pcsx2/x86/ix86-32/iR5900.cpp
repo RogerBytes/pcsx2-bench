@@ -1647,6 +1647,17 @@ void benchDmaDigest(const char* channel, bool chain, u32 madr, u32 qwc, u32 tadr
 std::FILE* g_bench_trace_log = nullptr;
 u32 g_bench_trace_lo = 0, g_bench_trace_hi = 0, g_bench_trace_f0 = 0, g_bench_trace_f1 = 0xFFFFFFFFu;
 
+static void benchTraceLine(u32 f, u32 at, bool delay_slot);
+
+// (as R5900.cpp's isBranchOrJump, which is local to it) an instruction with a delay slot
+static bool benchHasDelaySlot(u32 at)
+{
+	const OPCODE& opcode = GetInstruction(memRead32(at));
+	if ((opcode.flags == (IS_BRANCH | BRANCHTYPE_SYSCALL)) || (opcode.flags == (IS_BRANCH | BRANCHTYPE_ERET)))
+		return false;
+	return (opcode.flags & IS_BRANCH) != 0;
+}
+
 void benchTraceInsn(u32 at)
 {
 	if (!g_bench_trace_log)
@@ -1654,6 +1665,16 @@ void benchTraceInsn(u32 at)
 	const u32 f = static_cast<u32>(g_FrameCount);
 	if (f < g_bench_trace_f0 || f > g_bench_trace_f1)
 		return;
+	benchTraceLine(f, at, false);
+	// (22/12) a branch's or jump's delay slot is compiled without a call of its own: its line logged here, with the
+	// registers as they are before the branch (" ds" at its end): a store there (0x102fd0's sqc2 after its jr ra) then
+	// has its address and value in the trace
+	if (benchHasDelaySlot(at))
+		benchTraceLine(f, at + 4, true);
+}
+
+static void benchTraceLine(u32 f, u32 at, bool delay_slot)
+{
 	// before the instruction runs: its code, the integer registers it names (rs, rt), every float register and the
 	// accumulator (an operation's result read in the next line's)
 	const u32 code = memRead32(at);
@@ -1677,6 +1698,8 @@ void benchTraceInsn(u32 at)
 			VU0.ACC.UL[3], VU0.ACC.UL[2], VU0.ACC.UL[1], VU0.ACC.UL[0], VU0.VI[REG_Q].UL,
 			fs & 0xF, VU0.VI[fs & 0xF].UL & 0xFFFF, ft & 0xF, VU0.VI[ft & 0xF].UL & 0xFFFF);
 	}
+	if (delay_slot)
+		std::fputs(" ds", g_bench_trace_log);
 	std::fputc('\n', g_bench_trace_log);
 }
 
