@@ -388,6 +388,33 @@ void CBreakPoints::ClearAllMemChecks()
 	}
 }
 
+void CBreakPoints::AddMemCheckQuiet(BreakPointCpu cpu, u32 start, u32 end, MemCheckCondition cond, MemCheckResult result)
+{
+	cleanupMemChecks_.clear();
+	const size_t mc = FindMemCheck(cpu, start, end);
+	if (mc == INVALID_MEMCHECK)
+	{
+		MemCheck check;
+		check.start = start;
+		check.end = end;
+		check.memCond = cond;
+		check.result = result;
+		check.cpu = cpu;
+		memChecks_.push_back(check);
+	}
+	else
+	{
+		memChecks_[mc].memCond = (MemCheckCondition)(memChecks_[mc].memCond | cond);
+		memChecks_[mc].result = (MemCheckResult)(memChecks_[mc].result | result);
+	}
+}
+
+void CBreakPoints::ClearAllMemChecksQuiet()
+{
+	cleanupMemChecks_.clear();
+	memChecks_.clear();
+}
+
 void CBreakPoints::SetSkipFirst(BreakPointCpu cpu, u32 pc)
 {
 	if (cpu == BREAKPOINT_EE)

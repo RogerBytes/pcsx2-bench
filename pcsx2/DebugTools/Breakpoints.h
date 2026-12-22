@@ -132,6 +132,11 @@ public:
 	static void ChangeMemCheckAddCond(BreakPointCpu cpu, u32 start, u32 end, const BreakPointCond& cond);
 	static void ChangeMemCheckDescription(BreakPointCpu cpu, u32 start, u32 end, const std::string& description);
 	static void ClearAllMemChecks();
+	// (the bench, 22/12) a log-only memcheck added / all removed without Update(): its pause and resume of the VM
+	// released PCSX2 from the bench's hold at a vsync, the game then a frame further (SC3: apart 2 frames after the
+	// watch was set); the caller clears the CPU's caches itself
+	static void AddMemCheckQuiet(BreakPointCpu cpu, u32 start, u32 end, MemCheckCondition cond, MemCheckResult result);
+	static void ClearAllMemChecksQuiet();
 
 	static void SetSkipFirst(BreakPointCpu cpu, u32 pc);
 	static u32 CheckSkipFirst(BreakPointCpu cpu, u32 pc);

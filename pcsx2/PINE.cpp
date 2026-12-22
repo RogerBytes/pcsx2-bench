@@ -1009,7 +1009,8 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 					if (!g_bench_watch_log)
 						return;
 					std::setvbuf(g_bench_watch_log, nullptr, _IOLBF, 0);
-					CBreakPoints::AddMemCheck(BREAKPOINT_EE, address, address + (size ? size : 4), cond, MEMCHECK_LOG);
+					CBreakPoints::AddMemCheckQuiet(BREAKPOINT_EE, address, address + (size ? size : 4), cond, MEMCHECK_LOG);
+					VMManager::Internal::ClearCPUExecutionCaches(); // the blocks compiled again with the check
 					ok = true;
 				}, true);
 				if (!ok)
@@ -1029,7 +1030,8 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 			case MsgBenchWatchClear:
 			{
 				Host::RunOnCPUThread([] {
-					CBreakPoints::ClearAllMemChecks();
+					CBreakPoints::ClearAllMemChecksQuiet();
+					VMManager::Internal::ClearCPUExecutionCaches();
 					g_bench_watch_pc_lo = g_bench_watch_pc_hi = 0;
 					if (g_bench_watch_log)
 					{
