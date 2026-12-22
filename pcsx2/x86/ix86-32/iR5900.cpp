@@ -1823,6 +1823,16 @@ void recMemcheck(u32 op, u32 bits, bool store)
 	}
 }
 
+// (the bench, 22/12) whether a memcheck needs its own block: only one that breaks (the debugger's); the bench's watches
+// only log (MEMCHECK_LOG), checked inside the block by recMemcheck
+bool benchMemchecksCutBlocks()
+{
+	for (const auto& mc : CBreakPoints::GetMemChecks(BREAKPOINT_EE))
+		if (mc.result & MEMCHECK_BREAK)
+			return true;
+	return false;
+}
+
 bool encodeBreakpoint()
 {
 	if (isBreakpointNeeded(pc) != 0)
@@ -2504,8 +2514,11 @@ static void recRecompile(const u32 startpc)
 	bool is_timeout_loop = true;
 
 	// compile breakpoints as individual blocks
+	// (the bench, 22/12: a log-only memcheck, the bench's watches, emitted inside the block without cutting it: cut
+	// blocks moved the EE's event tests, the game's timing then not the same as without the watch: SC3 replays apart
+	// at 1253 with a read watch, not without it)
 	const int n1 = isBreakpointNeeded(i);
-	const int n2 = isMemcheckNeeded(i);
+	const int n2 = benchMemchecksCutBlocks() ? isMemcheckNeeded(i) : 0;
 	const int n = std::max<int>(n1, n2);
 	if (n != 0)
 	{
@@ -2518,7 +2531,7 @@ static void recRecompile(const u32 startpc)
 		BASEBLOCK* pblock = PC_GETBLOCK(i);
 
 		// stop before breakpoints
-		if (isBreakpointNeeded(i) != 0 || isMemcheckNeeded(i) != 0)
+		if (isBreakpointNeeded(i) != 0 || (benchMemchecksCutBlocks() && isMemcheckNeeded(i) != 0))
 		{
 			s_nEndBlock = i;
 			break;
