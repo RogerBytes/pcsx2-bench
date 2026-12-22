@@ -1024,7 +1024,11 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 				const u32 lo = FromSpan<u32>(buf, buf_cnt);
 				const u32 hi = FromSpan<u32>(buf, buf_cnt + 4);
 				buf_cnt += 8;
-				Host::RunOnCPUThread([lo, hi] { g_bench_watch_pc_lo = lo; g_bench_watch_pc_hi = hi; }, true);
+				Host::RunOnCPUThread([lo, hi] {
+					g_bench_watch_pc_lo = lo;
+					g_bench_watch_pc_hi = hi;
+					VMManager::Internal::ClearCPUExecutionCaches(); // the checks compiled again for the new range
+				}, true);
 				break;
 			}
 			case MsgBenchWatchClear:

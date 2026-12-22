@@ -1849,6 +1849,11 @@ bool encodeMemcheck()
 	const int needed = isMemcheckNeeded(pc);
 	if (needed == 0)
 		return false;
+	// (the bench, 22/12) its watches logged only from pcs in [lo, hi): the check not compiled at all elsewhere (the
+	// same filter benchMemcheckLog applies, at compile time: a watch over all the RAM no longer runs a call at every
+	// load of the game)
+	if (g_bench_watch_pc_hi && !benchMemchecksCutBlocks() && (pc < g_bench_watch_pc_lo || pc >= g_bench_watch_pc_hi))
+		return false;
 
 	const u32 op = memRead32(needed == 2 ? pc + 4 : pc);
 	const OPCODE& opcode = GetInstruction(op);
