@@ -1739,8 +1739,27 @@ void benchMemcheckLog(size_t i)
 		for (u32 k = 0; k < 4 && k * 4 < (size < 4 ? 4 : size); k++)
 			v[k] = memRead32((addr & ~3u) + k * 4);
 	}
+	// (23/12, a read watch on the vertical-blank counter: 1.2 GB in a few frames, the game's wait loop reading it again
+	// and again) the same access read again with the same value by the same instruction in the same frame: counted,
+	// written once as "frame F repeat N" when another access comes
+	static u32 last_pc = 0, last_addr = 0, last_frame = ~0u, last_v0 = 0, repeats = 0;
+	static bool last_store = false;
+	const u32 frame_now = static_cast<u32>(g_FrameCount);
+	if (!store && !last_store && cpuRegs.pc == last_pc && addr == last_addr && frame_now == last_frame && v[0] == last_v0)
+	{
+		repeats++;
+		return;
+	}
+	if (repeats)
+		std::fprintf(g_bench_watch_log, "frame %u repeat %u of the load at 0x%08x\n", last_frame, repeats, last_pc);
+	repeats = 0;
+	last_pc = cpuRegs.pc;
+	last_addr = addr;
+	last_frame = frame_now;
+	last_v0 = v[0];
+	last_store = store;
 	std::fprintf(g_bench_watch_log, "frame %u %s 0x%08x ra 0x%08x watch 0x%08x addr 0x%08x size %u value 0x%08x %08x %08x %08x\n",
-		static_cast<u32>(g_FrameCount), store ? "store" : "load", cpuRegs.pc, cpuRegs.GPR.n.ra.UL[0], checks[i].start,
+		frame_now, store ? "store" : "load", cpuRegs.pc, cpuRegs.GPR.n.ra.UL[0], checks[i].start,
 		addr, size, v[0], v[1], v[2], v[3]);
 }
 
