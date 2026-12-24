@@ -1280,6 +1280,8 @@ __fi void cdvdSectorReady()
 }
 
 // inlined due to being referenced in only one place.
+extern std::FILE* g_bench_event_log; // (24/12) the bench's event log (PINE.cpp)
+
 __fi void cdvdReadInterrupt()
 {
 	//Console.WriteLn("cdvdReadInterrupt %x %x %x %x %x", cpuRegs.interrupt, cdvd.Readed, cdvd.Reading, cdvd.nSectors, (HW_DMA3_BCR_H16 * HW_DMA3_BCR_L16) *4);
@@ -1396,6 +1398,9 @@ __fi void cdvdReadInterrupt()
 
 		if (--cdvd.SectorCnt <= 0)
 		{
+			// (24/12, bench) the read's end, its frame beside its start's (BENCH_EVENT_LOG)
+			if (g_bench_event_log)
+				std::fprintf(g_bench_event_log, "frame %u cdreaddone lsn %u\n", g_FrameCount, cdvd.SeekToSector);
 			// Setting the data ready flag fixes a black screen loading issue in
 			// Street Fighter Ex3 (NTSC-J version).
 			cdvdSetIrq();
