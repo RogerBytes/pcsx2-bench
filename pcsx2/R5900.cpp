@@ -359,8 +359,21 @@ static bool cpuIntsEnabled(int Interrupt)
 
 // Shared portion of the branch test, called from both the Interpreter
 // and the recompiler.  (moved here to help alleviate redundant code)
+// (24/12, bench: BENCH_CYCLE_LOG=<file>) the EE's cycles between two event tests, as idle when it is in the kernel's
+// idle loop (0x81fc0) or busy otherwise; written at each vsync (Counters.cpp) beside the port's (PS2X_CYCLE_LOG)
+u64 g_bench_cyc_busy = 0, g_bench_cyc_idle = 0;
+static u32 s_bench_cyc_last = 0;
+
 __fi void _cpuEventTest_Shared()
 {
+	{
+		const u32 d = cpuRegs.cycle - s_bench_cyc_last;
+		s_bench_cyc_last = cpuRegs.cycle;
+		if (cpuRegs.pc >= 0x81fc0 && cpuRegs.pc < 0x81fd0)
+			g_bench_cyc_idle += d;
+		else
+			g_bench_cyc_busy += d;
+	}
 	eeEventTestIsActive = true;
 	cpuRegs.nextEventCycle = cpuRegs.cycle + eeWaitCycles;
 	cpuRegs.lastEventCycle = cpuRegs.cycle;

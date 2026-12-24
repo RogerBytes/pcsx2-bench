@@ -1,3 +1,5 @@
+#include <cstdio>
+#include <cstdlib>
 // SPDX-FileCopyrightText: 2002-2026 PCSX2 Dev Team
 // SPDX-License-Identifier: GPL-3.0+
 
@@ -484,8 +486,24 @@ static __fi void DoFMVSwitch()
 	}
 }
 
+extern u64 g_bench_cyc_busy, g_bench_cyc_idle;
+
 static __fi void VSyncStart(u64 sCycle)
 {
+	{
+		// (24/12, bench) the EE's busy and idle cycles since the last vsync (R5900.cpp), one line a vsync
+		static std::FILE* log = [] {
+			const char* path = std::getenv("BENCH_CYCLE_LOG");
+			return path && *path ? std::fopen(path, "w") : nullptr;
+		}();
+		if (log)
+		{
+			std::fprintf(log, "vsync %u busy %llu idle %llu\n", static_cast<u32>(g_FrameCount),
+				static_cast<unsigned long long>(g_bench_cyc_busy), static_cast<unsigned long long>(g_bench_cyc_idle));
+			std::fflush(log);
+		}
+		g_bench_cyc_busy = g_bench_cyc_idle = 0;
+	}
 	// End-of-frame tasks.
 	DoFMVSwitch();
 	VMManager::Internal::VSyncOnCPUThread();
