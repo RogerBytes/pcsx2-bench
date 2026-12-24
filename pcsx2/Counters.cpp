@@ -502,8 +502,27 @@ static __fi void VSyncStart(u64 sCycle)
 		}();
 		if (log)
 		{
-			std::fprintf(log, "vsync %u busy %llu idle %llu\n", static_cast<u32>(g_FrameCount),
+			std::fprintf(log, "vsync %u busy %llu idle %llu", static_cast<u32>(g_FrameCount),
 				static_cast<unsigned long long>(g_bench_cyc_busy), static_cast<unsigned long long>(g_bench_cyc_idle));
+			// (24/12, A252: PCSX2's game a frame behind in the fight, some of its frames two vsyncs long) the timers T0 and
+			// T3 at the vsync, and the words of BENCH_CYCLE_WORDS (hexadecimal, comma-separated: the game's frame counters)
+			std::fprintf(log, " t0 %u t3 %u", rcntRcount(0), rcntRcount(3));
+			static const std::vector<u32> words = [] {
+				std::vector<u32> out;
+				if (const char* e = std::getenv("BENCH_CYCLE_WORDS"))
+					for (const char* p = e; *p;)
+					{
+						char* end = nullptr;
+						out.push_back(static_cast<u32>(std::strtoul(p, &end, 16)));
+						p = (*end == ',') ? end + 1 : end;
+						if (end == p && *p != ',')
+							break;
+					}
+				return out;
+			}();
+			for (u32 w : words)
+				std::fprintf(log, " %x=%x", w, memRead32(w));
+			std::fprintf(log, "\n");
 			// the vsync's 8 heaviest places (pc by 256 bytes) and their cycles
 			std::vector<std::pair<u64, u32>> top;
 			top.reserve(g_bench_cyc_pc.size());
