@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2002-2026 PCSX2 Dev Team
 // SPDX-License-Identifier: GPL-3.0+
 
+#include <unordered_map>
 #include "Common.h"
 
 #include "common/Path.h"
@@ -363,6 +364,9 @@ static bool cpuIntsEnabled(int Interrupt)
 // idle loop (0x81fc0) or busy otherwise; written at each vsync (Counters.cpp) beside the port's (PS2X_CYCLE_LOG)
 u64 g_bench_cyc_busy = 0, g_bench_cyc_idle = 0;
 static u32 s_bench_cyc_last = 0;
+// (24/12, A236: the EE busy the whole field in a fight) where the cycles go: the pc at each event test, by 256 bytes, its
+// cycles since the last test (a sampled profile, written with the vsync's line)
+std::unordered_map<u32, u64> g_bench_cyc_pc;
 
 __fi void _cpuEventTest_Shared()
 {
@@ -374,6 +378,7 @@ __fi void _cpuEventTest_Shared()
 			g_bench_cyc_idle += d;
 		else
 			g_bench_cyc_busy += d;
+		g_bench_cyc_pc[cpuRegs.pc & 0x1fffff00u] += d;
 	}
 	eeEventTestIsActive = true;
 	cpuRegs.nextEventCycle = cpuRegs.cycle + eeWaitCycles;

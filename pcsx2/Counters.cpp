@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <vector>
+#include <unordered_map>
 #include <cstdio>
 #include <cstdlib>
 // SPDX-FileCopyrightText: 2002-2026 PCSX2 Dev Team
@@ -487,6 +490,7 @@ static __fi void DoFMVSwitch()
 }
 
 extern u64 g_bench_cyc_busy, g_bench_cyc_idle;
+extern std::unordered_map<u32, u64> g_bench_cyc_pc;
 
 static __fi void VSyncStart(u64 sCycle)
 {
@@ -500,9 +504,18 @@ static __fi void VSyncStart(u64 sCycle)
 		{
 			std::fprintf(log, "vsync %u busy %llu idle %llu\n", static_cast<u32>(g_FrameCount),
 				static_cast<unsigned long long>(g_bench_cyc_busy), static_cast<unsigned long long>(g_bench_cyc_idle));
+			// the vsync's 8 heaviest places (pc by 256 bytes) and their cycles
+			std::vector<std::pair<u64, u32>> top;
+			top.reserve(g_bench_cyc_pc.size());
+			for (const auto& [pc, c] : g_bench_cyc_pc)
+				top.emplace_back(c, pc);
+			std::sort(top.begin(), top.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+			for (size_t i = 0; i < top.size() && i < 8; ++i)
+				std::fprintf(log, "  pc %06x %llu\n", top[i].second, static_cast<unsigned long long>(top[i].first));
 			std::fflush(log);
 		}
 		g_bench_cyc_busy = g_bench_cyc_idle = 0;
+		g_bench_cyc_pc.clear();
 	}
 	// End-of-frame tasks.
 	DoFMVSwitch();
