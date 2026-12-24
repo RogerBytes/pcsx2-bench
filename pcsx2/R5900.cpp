@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2002-2026 PCSX2 Dev Team
 // SPDX-License-Identifier: GPL-3.0+
 
+#include <cstdlib>
 #include <unordered_map>
 #include "Common.h"
 
@@ -370,6 +371,9 @@ std::unordered_map<u32, u64> g_bench_cyc_pc;
 
 __fi void _cpuEventTest_Shared()
 {
+	// (24/12, audit) only with BENCH_CYCLE_LOG: nothing counted in the bench's other runs
+	static const bool s_bench_cyc_on = [] { const char* e = std::getenv("BENCH_CYCLE_LOG"); return e && *e; }();
+	if (s_bench_cyc_on)
 	{
 		const u32 d = cpuRegs.cycle - s_bench_cyc_last;
 		s_bench_cyc_last = cpuRegs.cycle;
