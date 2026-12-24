@@ -513,10 +513,11 @@ static __fi void VSyncStart(u64 sCycle)
 					for (const char* p = e; *p;)
 					{
 						char* end = nullptr;
-						out.push_back(static_cast<u32>(std::strtoul(p, &end, 16)));
-						p = (*end == ',') ? end + 1 : end;
-						if (end == p && *p != ',')
+						const unsigned long v = std::strtoul(p, &end, 16);
+						if (end == p)
 							break;
+						out.push_back(static_cast<u32>(v));
+						p = (*end == ',') ? end + 1 : end;
 					}
 				return out;
 			}();
