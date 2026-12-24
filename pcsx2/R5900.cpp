@@ -369,7 +369,8 @@ __fi void _cpuEventTest_Shared()
 	{
 		const u32 d = cpuRegs.cycle - s_bench_cyc_last;
 		s_bench_cyc_last = cpuRegs.cycle;
-		if (cpuRegs.pc >= 0x81fc0 && cpuRegs.pc < 0x81fd0)
+		// (24/12, A234: idle 0 everywhere) the kernel's idle loop by its physical address (pc in kseg0 or not)
+		if ((cpuRegs.pc & 0x1fffffff) >= 0x81fc0 && (cpuRegs.pc & 0x1fffffff) < 0x81fd0)
 			g_bench_cyc_idle += d;
 		else
 			g_bench_cyc_busy += d;
