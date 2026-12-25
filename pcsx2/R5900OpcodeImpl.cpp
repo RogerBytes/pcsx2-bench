@@ -7,6 +7,7 @@
 
 #include "R5900.h"
 #include "R5900OpcodeTables.h"
+#include "Counters.h"
 #include "GS.h"
 #include "ps2/BiosTools.h"
 #include "DebugTools/DebugInterface.h"
@@ -915,6 +916,14 @@ void SYSCALL()
 		call = cpuRegs.GPR.n.v1.UC[0];
 
 	BIOS_LOG("Bios call: %s (%x)", R5900::bios[call], call);
+	{
+		// (25/12, bench) the thread and semaphore calls (0x20-0x4f): which threads the game makes and starts, beside
+		// the port's (its event log), with the caller and the first arguments
+		extern std::FILE* g_bench_event_log;
+		if (g_bench_event_log && call >= 0x20 && call <= 0x4f && call != 0x2f)
+			std::fprintf(g_bench_event_log, "frame %u syscall 0x%x ra 0x%x a0 0x%x a1 0x%x ee %u\n", static_cast<u32>(g_FrameCount), call,
+				cpuRegs.GPR.n.ra.UL[0], cpuRegs.GPR.n.a0.UL[0], cpuRegs.GPR.n.a1.UL[0], cpuRegs.cycle);
+	}
 
 
 	switch (static_cast<Syscall>(call))
