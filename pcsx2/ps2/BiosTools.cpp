@@ -1,3 +1,4 @@
+#include <cstdlib>
 // SPDX-FileCopyrightText: 2002-2026 PCSX2 Dev Team
 // SPDX-License-Identifier: GPL-3.0+
 
@@ -61,6 +62,10 @@ void ReadOSDConfigParames()
 	cdvdReadLanguageParams(params);
 
 	configParams1.UC[0] = params[1] & 0x1F; // SPDIF, Screen mode, RGB/Comp, Jap/Eng Switch (Early bios).
+	// (25/12, bench: BENCH_OSD_SCREEN=0|1|2) the console's screen type (bits 1-2: 4:3, full, 16:9) set as the port's
+	// console is (its SC3_WIDE_START), not as this BIOS's NVM keeps it (doc 14: sceScfGetAspect, 0x46F880 at frame 18)
+	if (const char* screen = std::getenv("BENCH_OSD_SCREEN"); screen && *screen >= '0' && *screen <= '2')
+		configParams1.UC[0] = static_cast<u8>((configParams1.UC[0] & ~0x6u) | ((*screen - '0') << 1));
 	configParams1.ps1drvConfig = params[0]; // PS1 Mode Settings.
 	configParams1.version = (params[2] & 0xE0) >> 5; // OSD Ver (Not sure but best guess).
 	configParams1.language = params[2] & 0x1F; // Language.
