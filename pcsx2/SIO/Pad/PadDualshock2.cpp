@@ -7,6 +7,10 @@
 #include "SIO/Sio0.h"
 
 #include "Common.h"
+#include "Counters.h"
+#include "R3000A.h"
+
+extern std::FILE* g_bench_event_log; // (bench) PINE.cpp
 #include "Input/InputManager.h"
 #include "Host.h"
 
@@ -898,6 +902,13 @@ u8 PadDualshock2::SendCommandByte(u8 commandByte)
 			}
 
 			ret = this->isInConfig ? static_cast<u8>(Pad::Mode::CONFIG) : static_cast<u8>(this->currentMode);
+			{
+				// (25/12, bench) each command the IOP's pad driver sends, with the mode answered and the IOP cycle:
+				// when the pad is found and set to analog, beside the port's libpad (doc 14: 0x47339C)
+				if (::g_bench_event_log)
+					std::fprintf(::g_bench_event_log, "frame %u padcmd slot %u cmd 0x%02x mode 0x%02x iop %u\n",
+						static_cast<u32>(g_FrameCount), this->unifiedSlot, commandByte, ret, psxRegs.cycle);
+			}
 			break;
 		case 2:
 			ret = 0x5a;
