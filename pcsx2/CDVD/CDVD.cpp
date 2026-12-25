@@ -1392,6 +1392,8 @@ __fi void cdvdReadInterrupt()
 
 		cdvd.nextSectorsBuffered--;
 		CDVDSECTORREADY_INT(cdvd.ReadTime);
+		if (g_bench_event_log) // (25/12, bench) each sector handed over: its IOP cycle and what was left buffered
+			std::fprintf(g_bench_event_log, "cdsector lsn %u iop %u buffered %u\n", cdvd.SeekToSector, psxRegs.cycle, cdvd.nextSectorsBuffered);
 
 		cdvd.CurrentSector++;
 		cdvd.SeekToSector++;
@@ -1400,7 +1402,7 @@ __fi void cdvdReadInterrupt()
 		{
 			// (24/12, bench) the read's end, its frame beside its start's (BENCH_EVENT_LOG)
 			if (g_bench_event_log)
-				std::fprintf(g_bench_event_log, "frame %u cdreaddone lsn %u\n", g_FrameCount, cdvd.SeekToSector);
+				std::fprintf(g_bench_event_log, "frame %u cdreaddone lsn %u iop %u\n", g_FrameCount, cdvd.SeekToSector, psxRegs.cycle);
 			// Setting the data ready flag fixes a black screen loading issue in
 			// Street Fighter Ex3 (NTSC-J version).
 			cdvdSetIrq();
@@ -1561,9 +1563,9 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 	seektime += drive_speed_change_cycles;
 	// (25/12, bench) each seek's figures, for the port's drive model (BENCH_EVENT_LOG)
 	if (g_bench_event_log)
-		std::fprintf(g_bench_event_log, "frame %u cdseek lsn %u from %u delta %u seeking %d spinning %d buffered %u readtime %u rot %u speed %u spindl %u action %d\n",
+		std::fprintf(g_bench_event_log, "frame %u cdseek lsn %u from %u delta %u seeking %d spinning %d buffered %u readtime %u rot %u speed %u spindl %u action %d iop %u\n",
 			g_FrameCount, newsector, cdvd.CurrentSector, delta, isSeeking ? 1 : 0, cdvd.Spinning ? 1 : 0, cdvd.nextSectorsBuffered,
-			cdvd.ReadTime, cdvd.RotSpeed, (uint)cdvd.Speed, (uint)cdvd.SpindlCtrl, (int)cdvd.Action);
+			cdvd.ReadTime, cdvd.RotSpeed, (uint)cdvd.Speed, (uint)cdvd.SpindlCtrl, (int)cdvd.Action, psxRegs.cycle);
 
 	// Only do this on reads, the seek kind of accounts for this and then it reads the sectors after
 	if ((delta || cdvd.Action == cdvdAction_Seek) && !isSeeking && !cdvd.nextSectorsBuffered)
@@ -1597,7 +1599,7 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 	}
 
 	if (g_bench_event_log)
-		std::fprintf(g_bench_event_log, "frame %u cdseektime %u\n", g_FrameCount, seektime);
+		std::fprintf(g_bench_event_log, "frame %u cdseektime %u iop %u\n", g_FrameCount, seektime, psxRegs.cycle);
 	return seektime;
 }
 
@@ -2005,7 +2007,7 @@ static void cdvdWrite04(u8 rt)
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
 			if (g_bench_event_log) // the bench's events: the disc's reads, by frame
-				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt);
+				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle);
 			cdvd.RetryCntMax = (cdvd.NCMDParamBuff[8] == 0) ? 0x100 : cdvd.NCMDParamBuff[8];
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
 
@@ -2136,7 +2138,7 @@ static void cdvdWrite04(u8 rt)
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
 			if (g_bench_event_log) // the bench's events: the disc's reads, by frame
-				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt);
+				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle);
 			cdvd.RetryCntMax = (cdvd.NCMDParamBuff[8] == 0) ? 0x100 : cdvd.NCMDParamBuff[8];
 
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
@@ -2235,7 +2237,7 @@ static void cdvdWrite04(u8 rt)
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
 			if (g_bench_event_log) // the bench's events: the disc's reads, by frame
-				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt);
+				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle);
 
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
 
