@@ -1559,6 +1559,11 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 	}
 
 	seektime += drive_speed_change_cycles;
+	// (25/12, bench) each seek's figures, for the port's drive model (BENCH_EVENT_LOG)
+	if (g_bench_event_log)
+		std::fprintf(g_bench_event_log, "frame %u cdseek lsn %u from %u delta %u seeking %d spinning %d buffered %u readtime %u rot %u speed %u spindl %u action %d\n",
+			g_FrameCount, newsector, cdvd.CurrentSector, delta, isSeeking ? 1 : 0, cdvd.Spinning ? 1 : 0, cdvd.nextSectorsBuffered,
+			cdvd.ReadTime, cdvd.RotSpeed, (uint)cdvd.Speed, (uint)cdvd.SpindlCtrl, (int)cdvd.Action);
 
 	// Only do this on reads, the seek kind of accounts for this and then it reads the sectors after
 	if ((delta || cdvd.Action == cdvdAction_Seek) && !isSeeking && !cdvd.nextSectorsBuffered)
@@ -1591,6 +1596,8 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 		CDVDSECTORREADY_INT(seektime);
 	}
 
+	if (g_bench_event_log)
+		std::fprintf(g_bench_event_log, "frame %u cdseektime %u\n", g_FrameCount, seektime);
 	return seektime;
 }
 
