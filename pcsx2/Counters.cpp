@@ -492,8 +492,12 @@ static __fi void DoFMVSwitch()
 extern u64 g_bench_cyc_busy, g_bench_cyc_idle;
 extern std::unordered_map<u32, u64> g_bench_cyc_pc;
 
+extern std::FILE* g_bench_event_log;
+
 static __fi void VSyncStart(u64 sCycle)
 {
+	if (g_bench_event_log) // (25/12, bench) each vsync's IOP cycle: where the game's polls of a disc read's end fall
+		std::fprintf(g_bench_event_log, "frame %u vsync iop %u\n", static_cast<u32>(g_FrameCount), psxRegs.cycle);
 	{
 		// (24/12, bench) the EE's busy and idle cycles since the last vsync (R5900.cpp), one line a vsync
 		static std::FILE* log = [] {
