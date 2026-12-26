@@ -2928,29 +2928,6 @@ void VMManager::Internal::VSyncOnCPUThread()
 		}
 	}
 
-	if (s_bench_lockstep.load(std::memory_order_acquire))
-	{
-		// held here, the VM still running: the frames let through one by one by BenchStep; CPU-thread calls (states,
-		// RAM dumps, pad) served while held, as they are at every vsync
-		u32 steps = s_bench_steps.load(std::memory_order_acquire);
-		while (steps > 0 && !s_bench_steps.compare_exchange_weak(steps, steps - 1, std::memory_order_acq_rel))
-		{
-		}
-		if (steps == 0)
-		{
-			s_bench_held.store(true, std::memory_order_release);
-			while (s_bench_lockstep.load(std::memory_order_acquire) && s_state.load(std::memory_order_acquire) == VMState::Running)
-			{
-				Host::PumpMessagesOnCPUThread();
-				u32 now = s_bench_steps.load(std::memory_order_acquire);
-				if (now > 0 && s_bench_steps.compare_exchange_strong(now, now - 1, std::memory_order_acq_rel))
-					break;
-				std::this_thread::sleep_for(std::chrono::microseconds(100));
-			}
-			s_bench_held.store(false, std::memory_order_release);
-		}
-	}
-
 	if (s_bench_until)
 	{
 		const u32 at = s_bench_until_address & (Ps2MemSize::MainRam - 4);
@@ -2970,6 +2947,40 @@ void VMManager::Internal::VSyncOnCPUThread()
 	Achievements::FrameUpdate();
 
 	PollDiscordPresence();
+}
+
+bool VMManager::Internal::BenchLockstepHold()
+{
+	// (26/12) held at the end of the vsync's start (Counters.cpp, VSyncStart), not inside VSyncOnCPUThread: a state
+	// saved while held was taken in the middle of VSyncStart, and loaded it went on from the event loop, the rest of
+	// that vsync's start (the VBLANK interrupt, its gates) never run; the game's vsync counter one short in a test resumed
+	// from a checkpoint (0x473e10 of Soulcalibur III, A551 beside A553). Returns whether it held.
+	bool held = false;
+	if (s_bench_lockstep.load(std::memory_order_acquire))
+	{
+		// held here, the VM still running: the frames let through one by one by BenchStep; CPU-thread calls (states,
+		// RAM dumps, pad) served while held, as they are at every vsync
+		u32 steps = s_bench_steps.load(std::memory_order_acquire);
+		while (steps > 0 && !s_bench_steps.compare_exchange_weak(steps, steps - 1, std::memory_order_acq_rel))
+		{
+		}
+		if (steps == 0)
+		{
+			held = true;
+			s_bench_held.store(true, std::memory_order_release);
+			while (s_bench_lockstep.load(std::memory_order_acquire) && s_state.load(std::memory_order_acquire) == VMState::Running)
+			{
+				Host::PumpMessagesOnCPUThread();
+				u32 now = s_bench_steps.load(std::memory_order_acquire);
+				if (now > 0 && s_bench_steps.compare_exchange_strong(now, now - 1, std::memory_order_acq_rel))
+					break;
+				std::this_thread::sleep_for(std::chrono::microseconds(100));
+			}
+			s_bench_held.store(false, std::memory_order_release);
+		}
+	}
+
+	return held;
 }
 
 void VMManager::BenchRunUntil(u32 address, u32 mask, u32 value, u32 max_frames)

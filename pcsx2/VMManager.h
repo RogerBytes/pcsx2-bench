@@ -346,6 +346,7 @@ namespace VMManager
 		void ELFLoadingOnCPUThread(std::string elf_path);
 		void EntryPointCompilingOnCPUThread();
 		void VSyncOnCPUThread();
+		bool BenchLockstepHold();
 		void PollInputOnCPUThread();
 	} // namespace Internal
 } // namespace VMManager

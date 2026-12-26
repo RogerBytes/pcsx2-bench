@@ -591,6 +591,11 @@ static __fi void VSyncStart(u64 sCycle)
 	// Without the patch and fixing this, the games have other issues, so I'm not going to rush to fix it.
 	// Refraction
 
+	// The bench's lockstep hold, the vsync's start whole (a state saved there loads the same); the pad's input polled
+	// again after a hold, as it was read after the hold before (the bench's presses set while held).
+	if (VMManager::Internal::BenchLockstepHold())
+		VMManager::Internal::PollInputOnCPUThread();
+
 	// Bail out before the next frame starts if we're paused, or the CPU has changed.
 	// Need to re-check this, because we might've paused during the sleep time.
 	if (VMManager::Internal::IsExecutionInterrupted())
