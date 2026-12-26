@@ -591,11 +591,6 @@ static __fi void VSyncStart(u64 sCycle)
 	// Without the patch and fixing this, the games have other issues, so I'm not going to rush to fix it.
 	// Refraction
 
-	// The bench's lockstep hold, the vsync's start whole (a state saved there loads the same); the pad's input polled
-	// again after a hold, as it was read after the hold before (the bench's presses set while held).
-	if (VMManager::Internal::BenchLockstepHold())
-		VMManager::Internal::PollInputOnCPUThread();
-
 	// Bail out before the next frame starts if we're paused, or the CPU has changed.
 	// Need to re-check this, because we might've paused during the sleep time.
 	if (VMManager::Internal::IsExecutionInterrupted())
@@ -677,6 +672,17 @@ __fi void rcntUpdate_vSync()
 
 		// Accumulate hsync rounding errors:
 		hsyncCounter.deltaCycles += vSyncInfo.hSyncError;
+
+		// (26/12) The bench's lockstep hold, here once the vsync's start is whole, its counter's mode and next time set
+		// (held inside VSyncStart, a state saved there loaded with the mode still "render": the vsync's start made again
+		// a frame later, the game's vsync counter one short in a resumed test). The pad's input polled again after a
+		// hold, as it was read after the hold before (the bench's presses set while held).
+		if (VMManager::Internal::BenchLockstepHold())
+		{
+			VMManager::Internal::PollInputOnCPUThread();
+			if (VMManager::Internal::IsExecutionInterrupted())
+				Cpu->ExitExecution();
+		}
 
 #ifdef VSYNC_DEBUG
 		vblankinc++;
