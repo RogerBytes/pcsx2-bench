@@ -1577,8 +1577,8 @@ u32 g_bench_dma_src = 0; // (21/12) a scratchpad copy's source (0x70000000 + its
 void benchDmaWrite(u32 madr, u32 bytes, const char* channel)
 {
 	if (g_bench_event_log && bytes) // every transfer into EE RAM, for the timelines
-		std::fprintf(g_bench_event_log, "frame %u dma %s addr 0x%08x size %u\n", static_cast<u32>(g_FrameCount), channel,
-			madr & 0x1FFFFFFu, bytes);
+		std::fprintf(g_bench_event_log, "frame %u dma %s addr 0x%08x size %u cyc %llu\n", static_cast<u32>(g_FrameCount), channel,
+			madr & 0x1FFFFFFu, bytes, static_cast<unsigned long long>(cpuRegs.cycle)); // (27/12) EE cycle: the replies' times
 	if (!g_bench_watch_log || bytes == 0)
 		return;
 	const u32 lo = madr & 0x1FFFFFFu, hi = lo + bytes;
@@ -1616,7 +1616,7 @@ void benchDmaRead(u32 madr, u32 bytes, const char* channel, const u32* data)
 		channel, madr, bytes);
 	for (u32 k = 0; k < 16 && 4 * k < bytes; k++)
 		std::fprintf(g_bench_event_log, " %08x", data ? data[k] : memRead32(madr + 4 * k));
-	std::fputc('\n', g_bench_event_log);
+	std::fprintf(g_bench_event_log, " cyc %llu\n", static_cast<unsigned long long>(cpuRegs.cycle)); // (27/12) the requests' times
 }
 
 // (20/12, E13) a GIF or VIF1 transfer's digest at its start (the drawings, the models, the textures in them), in the
