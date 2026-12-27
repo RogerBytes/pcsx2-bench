@@ -1698,6 +1698,9 @@ static void benchTraceLine(u32 f, u32 at, bool delay_slot)
 			VU0.ACC.UL[3], VU0.ACC.UL[2], VU0.ACC.UL[1], VU0.ACC.UL[0], VU0.VI[REG_Q].UL,
 			fs & 0xF, VU0.VI[fs & 0xF].UL & 0xFFFF, ft & 0xF, VU0.VI[ft & 0xF].UL & 0xFFFF);
 	}
+	// (27/12) the EE's cycle count (its block's: the recompiler counts a block's cycles at its end) and the vsync's, so
+	// a call's place in its field can be read (the CD poll's place, A584)
+	std::fprintf(g_bench_trace_log, " cyc %llu", static_cast<unsigned long long>(cpuRegs.cycle));
 	if (delay_slot)
 		std::fputs(" ds", g_bench_trace_log);
 	std::fputc('\n', g_bench_trace_log);
