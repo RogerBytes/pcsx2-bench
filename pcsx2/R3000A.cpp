@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "R3000A.h"
+#include <cstdio>
+#include <cstdlib>
+#include <utility>
 #include "Common.h"
 
 #include "SIO/Sio0.h"
@@ -204,9 +207,31 @@ static __fi void _psxTestInterrupts()
 	}
 }
 
+extern std::FILE* g_bench_event_log; // (bench) PINE.cpp
+extern uint g_FrameCount;
+
 __ri void iopEventTest()
 {
 	psxRegs.iopNextEventCycle = psxRegs.cycle + iopWaitCycles;
+	{
+		// (28/12, bench: PCSX2_BENCH_IOP_PC=<first>-<last> vsyncs) the IOP's pc at its event tests, at most every 512
+		// cycles, in the event log: what the IOP is doing after each vblank (its delay before the EE's requests)
+		static const std::pair<u32, u32> span = [] {
+			const char* e = std::getenv("PCSX2_BENCH_IOP_PC");
+			if (!e || !*e)
+				return std::pair<u32, u32>{1, 0};
+			char* end = nullptr;
+			const u32 a = static_cast<u32>(std::strtoul(e, &end, 10));
+			return std::pair<u32, u32>{a, *end == '-' ? static_cast<u32>(std::strtoul(end + 1, nullptr, 10)) : a};
+		}();
+		static u32 last = 0;
+		if (g_bench_event_log && g_FrameCount >= span.first && g_FrameCount <= span.second && psxRegs.cycle - last >= 512)
+		{
+			last = psxRegs.cycle;
+			std::fprintf(g_bench_event_log, "frame %u iop pc 0x%x ra 0x%x sp 0x%x iop %u\n", static_cast<u32>(g_FrameCount),
+				psxRegs.pc, psxRegs.GPR.n.ra, psxRegs.GPR.n.sp, psxRegs.cycle);
+		}
+	}
 
 	if (psxTestCycle(psxNextStartCounter, psxNextDeltaCounter))
 	{
