@@ -8,6 +8,11 @@
 #include "R3000A.h"
 #include "IopHw.h"
 #include "Config.h"
+#include "Counters.h"
+
+#include <cstdio>
+
+extern std::FILE* g_bench_event_log; // (bench) PINE.cpp
 
 static constexpr int CYCLES_PER_WORD = 24;
 
@@ -153,6 +158,9 @@ void V_Core::StartADMAWrite(u16* pMem, u32 sz)
 	int size = sz;
 
 	TimeUpdate(psxRegs.cycle);
+	if (g_bench_event_log) // (28/12) the sound streamed by AutoDMA (a film's sound): each transfer, its size, the IOP's cycle
+		std::fprintf(g_bench_event_log, "frame %u adma core %d bytes %d iopcyc %u\n", static_cast<u32>(g_FrameCount), Index, size << 1,
+			psxRegs.cycle);
 
 	if (SPU2::MsgAutoDMA())
 	{

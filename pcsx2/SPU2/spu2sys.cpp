@@ -1622,6 +1622,9 @@ void StopVoices(int core, u32 value)
 			continue;
 
 		Cores[core].Voices[vc].ADSR.Release();
+		if (g_bench_event_log) // (28/12) the voices released too: a film's sound's end
+			std::fprintf(g_bench_event_log, "frame %u keyoff core %d voice %d iopcyc %u\n", static_cast<u32>(g_FrameCount), core, vc,
+				psxRegs.cycle);
 		if (SPU2::MsgKeyOnOff())
 			SPU2::ConLog("* SPU2: KeyOff: Core %d; Voice %d.\n", core, vc);
 	}
