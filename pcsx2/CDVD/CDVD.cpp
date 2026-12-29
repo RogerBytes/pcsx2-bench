@@ -2007,7 +2007,7 @@ static void cdvdWrite04(u8 rt)
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
 			if (g_bench_event_log) // the bench's events: the disc's reads, by frame
-				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle);
+				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u ee %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle, cpuRegs.cycle);
 			cdvd.RetryCntMax = (cdvd.NCMDParamBuff[8] == 0) ? 0x100 : cdvd.NCMDParamBuff[8];
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
 
@@ -2138,7 +2138,7 @@ static void cdvdWrite04(u8 rt)
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
 			if (g_bench_event_log) // the bench's events: the disc's reads, by frame
-				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle);
+				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u ee %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle, cpuRegs.cycle);
 			cdvd.RetryCntMax = (cdvd.NCMDParamBuff[8] == 0) ? 0x100 : cdvd.NCMDParamBuff[8];
 
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
@@ -2237,7 +2237,7 @@ static void cdvdWrite04(u8 rt)
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
 			if (g_bench_event_log) // the bench's events: the disc's reads, by frame
-				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle);
+				std::fprintf(g_bench_event_log, "frame %u cdread lsn %u sectors %u iop %u ee %u\n", g_FrameCount, cdvd.SeekToSector, cdvd.SectorCnt, psxRegs.cycle, cpuRegs.cycle);
 
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
 
