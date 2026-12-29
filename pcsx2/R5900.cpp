@@ -33,6 +33,7 @@
 #include "fmt/format.h"
 
 extern std::FILE* g_bench_event_log; // (bench) PINE.cpp
+extern uint g_FrameCount;
 
 using namespace R5900;	// for R5900 disasm tools
 
