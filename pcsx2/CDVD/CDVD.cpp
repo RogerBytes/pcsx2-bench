@@ -1546,7 +1546,14 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 					}
 				}
 				else
+				{
+					// (29/12, bench) the read served from the read-ahead: its figures too (the bench pairs each read's seek)
+					if (g_bench_event_log)
+						std::fprintf(g_bench_event_log, "frame %u cdseek lsn %u from %u delta %u seeking %d spinning %d buffered %u readtime %u rot %u speed %u spindl %u action %d iop %u served\n",
+							g_FrameCount, newsector, cdvd.CurrentSector, delta, 0, cdvd.Spinning ? 1 : 0, cdvd.nextSectorsBuffered,
+							cdvd.ReadTime, cdvd.RotSpeed, (uint)cdvd.Speed, (uint)cdvd.SpindlCtrl, (int)cdvd.Action, psxRegs.cycle);
 					return (cdvd.BlockSize / 4) * 12;
+				}
 			}
 			else
 			{
