@@ -209,6 +209,7 @@ static __fi void _psxTestInterrupts()
 }
 
 extern std::FILE* g_bench_event_log; // (bench) PINE.cpp
+extern uint g_FrameCount;
 
 // (29/12, bench: PCSX2_BENCH_IOP_TRACE=<first>-<last> vsyncs) every IOP block entered, with its return address and the
 // IOP cycle, inside the window: the time each module's function takes (LIBSD's, NU_SOUND's), by the port's bench
