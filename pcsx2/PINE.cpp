@@ -15,6 +15,7 @@
 #include "SIO/Pad/Pad.h"
 #include "GS/GS.h"
 #include "DebugTools/Breakpoints.h"
+#include "Recording/InputRecording.h"
 
 extern std::FILE* g_bench_watch_log;
 extern u32 g_bench_watch_pc_lo, g_bench_watch_pc_hi;
@@ -197,6 +198,9 @@ namespace PINEServer
 		MsgBenchTraceClear = 0x34, /**< Ends the instruction trace, closes its file. */
 		MsgBenchDumpScratch = 0x36, /**< Writes the EE's scratchpad (16 KB) to a file (path), as DumpRam does EE RAM. */
 		MsgBenchEvents = 0x35, /**< Logs the bench's events (disc reads, DMA into EE RAM) by frame to a file (path; empty: off). */
+		MsgBenchRecordNew = 0x37, /**< (29/12) An input recording from power-on into a file (path): the VM reset, the pads recorded each frame. */
+		MsgBenchRecordPlay = 0x38, /**< (29/12) An input recording played from power-on (path): the VM reset, the pads replayed. */
+		MsgBenchRecordStop = 0x39, /**< (29/12) The input recording (recorded or played) stopped, its file closed. */
 		MsgUnimplemented = 0xFF /**< Unimplemented IPC message. */
 	};
 
@@ -1142,6 +1146,39 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 				}, true);
 				if (!ok)
 					goto error;
+				break;
+			}
+			case MsgBenchRecordNew:
+			case MsgBenchRecordPlay:
+			{
+				// (29/12, the bench: PCSX2 the reference, the recordings made in it) PCSX2's own input recording, from
+				// power-on, started or played without its window's dialogs
+				const IPCCommand op = (IPCCommand)buf[buf_cnt - 1];
+				if (!VMManager::HasValidVM())
+					goto error;
+				if (!SafetyChecks(buf_cnt, 4, ret_cnt, 0, buf_size)) [[unlikely]]
+					goto error;
+				const u32 len = FromSpan<u32>(buf, buf_cnt);
+				if (len == 0 || len > 4096 || !SafetyChecks(buf_cnt, 4 + len, ret_cnt, 0, buf_size)) [[unlikely]]
+					goto error;
+				const std::string path(reinterpret_cast<const char*>(&buf[buf_cnt + 4]), len);
+				buf_cnt += 4 + len;
+				bool ok = false;
+				Host::RunOnCPUThread([path, op, &ok] {
+					if (g_InputRecording.isActive())
+						g_InputRecording.stop();
+					ok = op == MsgBenchRecordNew ? g_InputRecording.create(path, false, "bench") : g_InputRecording.play(path);
+				}, true);
+				if (!ok)
+					goto error;
+				break;
+			}
+			case MsgBenchRecordStop:
+			{
+				Host::RunOnCPUThread([] {
+					if (g_InputRecording.isActive())
+						g_InputRecording.stop();
+				}, true);
 				break;
 			}
 			case MsgBenchEvents:
