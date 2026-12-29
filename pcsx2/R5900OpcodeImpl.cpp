@@ -924,6 +924,13 @@ void SYSCALL()
 		if (::g_bench_event_log && call >= 0x20 && call <= 0x4f && call != 0x2f)
 			std::fprintf(::g_bench_event_log, "frame %u syscall 0x%x ra 0x%x a0 0x%x a1 0x%x ee %u\n", static_cast<u32>(g_FrameCount), call,
 				cpuRegs.GPR.n.ra.UL[0], cpuRegs.GPR.n.a0.UL[0], cpuRegs.GPR.n.a1.UL[0], cpuRegs.cycle);
+		// (29/12, bench, A748-A750) the interrupt handlers' calls (0x10-0x17: Add/RemoveIntcHandler, Add/RemoveDmacHandler,
+		// EnableIntc, EnableDmac, DisableIntc, DisableDmac; 0x1a/0x1b their i- forms) with INTC_STAT and INTC_MASK then:
+		// when a game's vblank handler first runs against when its cause was raised and enabled
+		if (::g_bench_event_log && ((call >= 0x10 && call <= 0x17) || call == 0x1a || call == 0x1b))
+			std::fprintf(::g_bench_event_log, "frame %u syscall 0x%x ra 0x%x a0 0x%x a1 0x%x intc_stat 0x%x intc_mask 0x%x ee %u\n",
+				static_cast<u32>(g_FrameCount), call, cpuRegs.GPR.n.ra.UL[0], cpuRegs.GPR.n.a0.UL[0], cpuRegs.GPR.n.a1.UL[0],
+				psHu32(INTC_STAT), psHu32(INTC_MASK), cpuRegs.cycle);
 	}
 
 
