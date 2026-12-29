@@ -188,6 +188,8 @@ static ZyanStatus ZydisFormatterPrintAddressAbsolute(const ZydisFormatter* forma
 // =====================================================================================================
 
 static void iopRecRecompile(u32 startpc);
+extern bool benchIopTraceOn();
+extern void benchIopBlock(u32 pc);
 
 static const void* iopDispatcherEvent = nullptr;
 static const void* iopDispatcherReg = nullptr;
@@ -1686,6 +1688,9 @@ static void iopRecRecompile(const u32 startpc)
 #ifdef TRACE_BLOCKS
 	xFastCall((void*)PreBlockCheck, psxpc);
 #endif
+	// (29/12, bench: PCSX2_BENCH_IOP_TRACE) every block entered logged (its pc, $ra, the IOP cycle) in the window
+	if (benchIopTraceOn())
+		xFastCall((void*)benchIopBlock, psxpc);
 
 	// go until the next branch
 	i = startpc;
