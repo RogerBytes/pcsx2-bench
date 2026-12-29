@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "R3000A.h"
+#include "DebugTools/DebugInterface.h"
 #include <cstdio>
 #include <cstdlib>
 #include <utility>
@@ -225,6 +226,15 @@ __ri void iopEventTest()
 			return std::pair<u32, u32>{a, *end == '-' ? static_cast<u32>(std::strtoul(end + 1, nullptr, 10)) : a};
 		}();
 		static u32 last = 0;
+		static bool modulesLogged = false;
+		if (g_bench_event_log && g_FrameCount >= span.first && g_FrameCount <= span.second && !modulesLogged)
+		{
+			// (29/12) the IOP's modules once, their code's place: the pcs below named by module
+			modulesLogged = true;
+			for (const IopMod& m : r3000Debug.GetModuleList())
+				std::fprintf(g_bench_event_log, "frame %u iop module %s text 0x%x size 0x%x\n", static_cast<u32>(g_FrameCount),
+					m.name.c_str(), m.text_addr, m.text_size);
+		}
 		if (g_bench_event_log && g_FrameCount >= span.first && g_FrameCount <= span.second && psxRegs.cycle - last >= 512)
 		{
 			last = psxRegs.cycle;
