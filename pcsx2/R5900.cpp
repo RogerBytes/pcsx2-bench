@@ -32,6 +32,8 @@
 
 #include "fmt/format.h"
 
+extern std::FILE* g_bench_event_log; // (bench) PINE.cpp
+
 using namespace R5900;	// for R5900 disasm tools
 
 s32 EEsCycle;		// used to sync the IOP to the EE
@@ -393,6 +395,23 @@ __fi void _cpuEventTest_Shared()
 	// be able to read the value before the exception handler clears it).
 
 	uint mask = intcInterrupt() | dmacInterrupt();
+	{
+		// (29/12, bench, A758: SC3's vblank handlers run 1.72 million cycles after the vblank of vsync 162) an INTC
+		// interrupt held back by the COP0 Status (DI, EXL, ERL), where and since when, and where it is at last taken
+		static bool s_held = false;
+		if (::g_bench_event_log && (mask & 0x400))
+		{
+			const bool on = cpuIntsEnabled(0x400);
+			if (!on && !s_held)
+				std::fprintf(::g_bench_event_log, "frame %u intc held pc 0x%x status 0x%x intc_stat 0x%x ee %u\n",
+					static_cast<u32>(g_FrameCount), cpuRegs.pc, cpuRegs.CP0.n.Status.val, psHu32(INTC_STAT), cpuRegs.cycle);
+			if (on)
+				std::fprintf(::g_bench_event_log, "frame %u intc taken pc 0x%x status 0x%x intc_stat 0x%x%s ee %u\n",
+					static_cast<u32>(g_FrameCount), cpuRegs.pc, cpuRegs.CP0.n.Status.val, psHu32(INTC_STAT),
+					s_held ? " (was held)" : "", cpuRegs.cycle);
+			s_held = !on;
+		}
+	}
 	if (cpuIntsEnabled(mask))
 		cpuException(mask, cpuRegs.branch);
 
