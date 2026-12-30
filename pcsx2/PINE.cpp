@@ -36,6 +36,9 @@ extern u32 g_bench_trace_lo, g_bench_trace_hi, g_bench_trace_f0, g_bench_trace_f
 
 #include "fmt/format.h"
 
+// (bench, 30/12) the SPU2's sound RAM (SPU2/defs.h, declared here alone)
+extern s16 _spu2mem[0x200000 / sizeof(s16)];
+
 #if defined(_WIN32)
 #define read_portable(a, b, c) (recv(a, (char*)b, c, 0))
 #define write_portable(a, b, c) (send(a, (const char*)b, c, 0))
@@ -201,6 +204,8 @@ namespace PINEServer
 		MsgBenchRecordNew = 0x37, /**< (29/12) An input recording from power-on into a file (path): the VM reset, the pads recorded each frame. */
 		MsgBenchRecordPlay = 0x38, /**< (29/12) An input recording played from power-on (path): the VM reset, the pads replayed. */
 		MsgBenchRecordStop = 0x39, /**< (29/12) The input recording (recorded or played) stopped, its file closed. */
+		MsgBenchDumpIop = 0x3A, /**< (30/12) Writes the IOP's RAM (2 MB) to a file (path), as DumpRam does EE RAM. */
+		MsgBenchDumpSpu = 0x3B, /**< (30/12) Writes the SPU2's sound RAM (2 MB) to a file (path). */
 		MsgUnimplemented = 0xFF /**< Unimplemented IPC message. */
 	};
 
@@ -1123,6 +1128,34 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 					if (VMManager::HasValidVM())
 						VMManager::Internal::ClearCPUExecutionCaches();
 				}, true);
+				break;
+			}
+			case MsgBenchDumpIop:
+			case MsgBenchDumpSpu:
+			{
+				if (!VMManager::HasValidVM())
+					goto error;
+				if (!SafetyChecks(buf_cnt, 4, ret_cnt, 0, buf_size)) [[unlikely]]
+					goto error;
+				const u32 len = FromSpan<u32>(buf, buf_cnt);
+				if (len == 0 || len > 4096 || !SafetyChecks(buf_cnt, 4 + len, ret_cnt, 0, buf_size)) [[unlikely]]
+					goto error;
+				const std::string path(reinterpret_cast<const char*>(&buf[buf_cnt + 4]), len);
+				buf_cnt += 4 + len;
+				const bool spu = (IPCCommand)buf[buf_cnt - 4 - len - 1] == MsgBenchDumpSpu;
+				bool ok = false;
+				// on the CPU thread, between two of its steps, as DumpRam
+				Host::RunOnCPUThread([path, spu, &ok] {
+					if (std::FILE* f = std::fopen(path.c_str(), "wb"))
+					{
+						const void* src = spu ? static_cast<const void*>(_spu2mem) : static_cast<const void*>(iopMem->Main);
+						const size_t size = spu ? sizeof(_spu2mem) : Ps2MemSize::IopRam;
+						ok = std::fwrite(src, 1, size, f) == size;
+						ok = (std::fclose(f) == 0) && ok;
+					}
+				}, true);
+				if (!ok)
+					goto error;
 				break;
 			}
 			case MsgBenchDumpScratch:
