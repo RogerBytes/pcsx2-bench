@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "SPU2/spu2.h"
+
+#include <cstdio>
+#include <cstdlib>
 #include "SPU2/defs.h"
 #include "SPU2/Debug.h"
 #include "SPU2/Dma.h"
@@ -512,8 +515,24 @@ static void DCFilter(float *input)
 	input[1] = output[1];
 }
 
+// (30/12, bench: BENCH_SOUND_FILE=<path>) the final mix, each 48 kHz sample as signed 16-bit left then right (before the
+// output's DC filter and volume), and the count written so far, given on each vsync's event line (" snd N")
+u64 g_bench_sound_samples = 0;
+
 __forceinline void spu2Output(StereoOut32 out)
 {
+	{
+		static std::FILE* const sound = [] {
+			const char* path = std::getenv("BENCH_SOUND_FILE");
+			return path && *path ? std::fopen(path, "wb") : nullptr;
+		}();
+		if (sound)
+		{
+			const s16 pair[2] = {static_cast<s16>(clamp_mix(out.Left)), static_cast<s16>(clamp_mix(out.Right))};
+			std::fwrite(pair, sizeof(pair), 1, sound);
+		}
+		++g_bench_sound_samples;
+	}
 	float conv[2];
 
 	conv[0] = static_cast<float>(clamp_mix(out.Left)) / INT16_MAX;
