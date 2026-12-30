@@ -1653,6 +1653,7 @@ void benchDmaDigest(const char* channel, bool chain, u32 madr, u32 qwc, u32 tadr
 
 std::FILE* g_bench_trace_log = nullptr;
 u32 g_bench_trace_lo = 0, g_bench_trace_hi = 0, g_bench_trace_f0 = 0, g_bench_trace_f1 = 0xFFFFFFFFu;
+u32 g_bench_trace_lo2 = 0, g_bench_trace_hi2 = 0; // (30/12) a second range, from BENCH_TRACE only
 
 // (30/12, bench: BENCH_TRACE=<lo>-<hi>@<f0>-<f1>:<path>, hexadecimal pcs, decimal frames) the instruction trace set from
 // the start, before any block is compiled: a reference run's trace without PINE (the game's random seed at its boot)
@@ -1660,10 +1661,18 @@ static const bool s_bench_trace_env = [] {
 	const char* e = std::getenv("BENCH_TRACE");
 	if (!e || !*e)
 		return false;
-	unsigned lo = 0, hi = 0, f0 = 0, f1 = 0;
+	unsigned lo = 0, hi = 0, lo2 = 0, hi2 = 0, f0 = 0, f1 = 0;
 	int used = 0;
-	if (std::sscanf(e, "%x-%x@%u-%u:%n", &lo, &hi, &f0, &f1, &used) != 4 || used <= 0)
-		return false;
+	// a second range after a comma (the seed and the routines that set the counters it reads)
+	if (std::sscanf(e, "%x-%x,%x-%x@%u-%u:%n", &lo, &hi, &lo2, &hi2, &f0, &f1, &used) != 6 || used <= 0)
+	{
+		lo2 = hi2 = 0;
+		used = 0;
+		if (std::sscanf(e, "%x-%x@%u-%u:%n", &lo, &hi, &f0, &f1, &used) != 4 || used <= 0)
+			return false;
+	}
+	g_bench_trace_lo2 = lo2;
+	g_bench_trace_hi2 = hi2;
 	g_bench_trace_log = std::fopen(e + used, "w");
 	if (!g_bench_trace_log)
 		return false;
@@ -1966,7 +1975,8 @@ void recompileNextInstruction(bool delayslot, bool swapped_delay_slot)
 		if(encodeBreakpoint() || encodeMemcheck())
 			xFastCall((void*)CBreakPoints::CommitClearSkipFirst, BREAKPOINT_EE);
 		// the bench's instruction trace (its range set at compile time; the caches cleared when it changes)
-		if (g_bench_trace_hi && pc >= g_bench_trace_lo && pc < g_bench_trace_hi)
+		if ((g_bench_trace_hi && pc >= g_bench_trace_lo && pc < g_bench_trace_hi) ||
+			(g_bench_trace_hi2 && pc >= g_bench_trace_lo2 && pc < g_bench_trace_hi2))
 		{
 			iFlushCall(FLUSH_EVERYTHING);
 			xFastCall((void*)benchTraceInsn, pc);
