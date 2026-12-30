@@ -906,8 +906,17 @@ u8 PadDualshock2::SendCommandByte(u8 commandByte)
 				// (25/12, bench) each command the IOP's pad driver sends, with the mode answered and the IOP cycle:
 				// when the pad is found and set to analog, beside the port's libpad (doc 14: 0x47339C)
 				if (::g_bench_event_log)
-					std::fprintf(::g_bench_event_log, "frame %u padcmd slot %u cmd 0x%02x mode 0x%02x iop %u\n",
+				{
+					std::fprintf(::g_bench_event_log, "frame %u padcmd slot %u cmd 0x%02x mode 0x%02x iop %u",
 						static_cast<u32>(g_FrameCount), this->unifiedSlot, commandByte, ret, psxRegs.cycle);
+					// (30/12, bench) a poll: the buttons and sticks it answers with, the inputs the game really read
+					// at this frame (the input recording's frames run a few ahead of the VM's)
+					if (this->currentCommand == Pad::Command::POLL)
+						std::fprintf(::g_bench_event_log, " buttons %04x sticks %02x %02x %02x %02x", GetButtons() & 0xffff,
+							GetPressure(Inputs::PAD_R_RIGHT), GetPressure(Inputs::PAD_R_UP), GetPressure(Inputs::PAD_L_RIGHT),
+							GetPressure(Inputs::PAD_L_UP));
+					std::fprintf(::g_bench_event_log, "\n");
+				}
 			}
 			break;
 		case 2:
