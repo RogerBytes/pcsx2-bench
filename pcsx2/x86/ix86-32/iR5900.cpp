@@ -1577,8 +1577,15 @@ u32 g_bench_dma_src = 0; // (21/12) a scratchpad copy's source (0x70000000 + its
 void benchDmaWrite(u32 madr, u32 bytes, const char* channel)
 {
 	if (g_bench_event_log && bytes) // every transfer into EE RAM, for the timelines
-		std::fprintf(g_bench_event_log, "frame %u dma %s addr 0x%08x size %u cyc %llu\n", static_cast<u32>(g_FrameCount), channel,
+	{
+		std::fprintf(g_bench_event_log, "frame %u dma %s addr 0x%08x size %u cyc %llu", static_cast<u32>(g_FrameCount), channel,
 			madr & 0x1FFFFFFu, bytes, static_cast<unsigned long long>(cpuRegs.cycle)); // (27/12) EE cycle: the replies' times
+		// (30/12) the first words it left there: the IOP's answers compared with the bench's own, word by word
+		std::fprintf(g_bench_event_log, " words");
+		for (u32 k = 0; k < 4 && 4 * k < bytes; k++)
+			std::fprintf(g_bench_event_log, " %08x", memRead32((madr & 0x1FFFFFFu) + 4 * k));
+		std::fprintf(g_bench_event_log, "\n");
+	}
 	if (!g_bench_watch_log || bytes == 0)
 		return;
 	const u32 lo = madr & 0x1FFFFFFu, hi = lo + bytes;
