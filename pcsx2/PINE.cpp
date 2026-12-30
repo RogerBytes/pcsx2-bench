@@ -206,6 +206,7 @@ namespace PINEServer
 		MsgBenchRecordStop = 0x39, /**< (29/12) The input recording (recorded or played) stopped, its file closed. */
 		MsgBenchDumpIop = 0x3A, /**< (30/12) Writes the IOP's RAM (2 MB) to a file (path), as DumpRam does EE RAM. */
 		MsgBenchDumpSpu = 0x3B, /**< (30/12) Writes the SPU2's sound RAM (2 MB) to a file (path). */
+		MsgBenchDumpIopHw = 0x3C, /**< (30/12) Writes the IOP's hardware registers page (64 KB, iopHw) to a file (path). */
 		MsgUnimplemented = 0xFF /**< Unimplemented IPC message. */
 	};
 
@@ -1132,6 +1133,7 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 			}
 			case MsgBenchDumpIop:
 			case MsgBenchDumpSpu:
+			case MsgBenchDumpIopHw:
 			{
 				if (!VMManager::HasValidVM())
 					goto error;
@@ -1142,14 +1144,17 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 					goto error;
 				const std::string path(reinterpret_cast<const char*>(&buf[buf_cnt + 4]), len);
 				buf_cnt += 4 + len;
-				const bool spu = (IPCCommand)buf[buf_cnt - 4 - len - 1] == MsgBenchDumpSpu;
+				const IPCCommand which = (IPCCommand)buf[buf_cnt - 4 - len - 1];
 				bool ok = false;
 				// on the CPU thread, between two of its steps, as DumpRam
-				Host::RunOnCPUThread([path, spu, &ok] {
+				Host::RunOnCPUThread([path, which, &ok] {
 					if (std::FILE* f = std::fopen(path.c_str(), "wb"))
 					{
-						const void* src = spu ? static_cast<const void*>(_spu2mem) : static_cast<const void*>(iopMem->Main);
-						const size_t size = spu ? sizeof(_spu2mem) : Ps2MemSize::IopRam;
+						const void* src = which == MsgBenchDumpSpu ? static_cast<const void*>(_spu2mem) :
+						                  which == MsgBenchDumpIopHw ? static_cast<const void*>(iopHw) :
+						                                               static_cast<const void*>(iopMem->Main);
+						const size_t size = which == MsgBenchDumpSpu ? sizeof(_spu2mem) :
+						                    which == MsgBenchDumpIopHw ? Ps2MemSize::IopHardware : Ps2MemSize::IopRam;
 						ok = std::fwrite(src, 1, size, f) == size;
 						ok = (std::fclose(f) == 0) && ok;
 					}
