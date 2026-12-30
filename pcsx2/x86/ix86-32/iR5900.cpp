@@ -1654,6 +1654,27 @@ void benchDmaDigest(const char* channel, bool chain, u32 madr, u32 qwc, u32 tadr
 std::FILE* g_bench_trace_log = nullptr;
 u32 g_bench_trace_lo = 0, g_bench_trace_hi = 0, g_bench_trace_f0 = 0, g_bench_trace_f1 = 0xFFFFFFFFu;
 
+// (30/12, bench: BENCH_TRACE=<lo>-<hi>@<f0>-<f1>:<path>, hexadecimal pcs, decimal frames) the instruction trace set from
+// the start, before any block is compiled: a reference run's trace without PINE (the game's random seed at its boot)
+static const bool s_bench_trace_env = [] {
+	const char* e = std::getenv("BENCH_TRACE");
+	if (!e || !*e)
+		return false;
+	unsigned lo = 0, hi = 0, f0 = 0, f1 = 0;
+	int used = 0;
+	if (std::sscanf(e, "%x-%x@%u-%u:%n", &lo, &hi, &f0, &f1, &used) != 4 || used <= 0)
+		return false;
+	g_bench_trace_log = std::fopen(e + used, "w");
+	if (!g_bench_trace_log)
+		return false;
+	std::setvbuf(g_bench_trace_log, nullptr, _IOFBF, 1 << 20);
+	g_bench_trace_lo = lo;
+	g_bench_trace_hi = hi;
+	g_bench_trace_f0 = f0;
+	g_bench_trace_f1 = f1;
+	return true;
+}();
+
 static void benchTraceLine(u32 f, u32 at, bool delay_slot);
 
 // (as R5900.cpp's isBranchOrJump, which is local to it) an instruction with a delay slot
@@ -1711,6 +1732,8 @@ static void benchTraceLine(u32 f, u32 at, bool delay_slot)
 	if (delay_slot)
 		std::fputs(" ds", g_bench_trace_log);
 	std::fputc('\n', g_bench_trace_log);
+	if (s_bench_trace_env) // a reference run may be ended without closing it
+		std::fflush(g_bench_trace_log);
 }
 
 void benchMemcheckLog(size_t i)
