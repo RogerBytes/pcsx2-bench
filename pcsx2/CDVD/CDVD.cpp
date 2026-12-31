@@ -1387,6 +1387,8 @@ __fi void cdvdReadInterrupt()
 			}*/
 			cdvdUpdateStatus(CDVD_STATUS_PAUSE);
 			cdvd.WaitingDMA = true;
+			if (g_bench_event_log) // (31/12, bench) a sector ready but the IOP's DMA not armed: the drive waits for it
+				std::fprintf(g_bench_event_log, "cdwaitdma lsn %u iop %u buffered %u\n", cdvd.SeekToSector, psxRegs.cycle, cdvd.nextSectorsBuffered);
 			return;
 		}
 

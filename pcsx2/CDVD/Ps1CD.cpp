@@ -1053,6 +1053,7 @@ void cdrWrite3(u8 rt)
 	}
 }
 
+extern std::FILE* g_bench_event_log; // (bench) PINE.cpp
 void psxDma3(u32 madr, u32 bcr, u32 chcr)
 {
 	u32 cdsize;
@@ -1079,6 +1080,8 @@ void psxDma3(u32 madr, u32 bcr, u32 chcr)
 			if (HW_DMA3_BCR_H16 == 0)
 				break;
 
+			if (g_bench_event_log) // (31/12, bench) the IOP arms the drive's DMA: its cycle, and whether the drive waited
+				std::fprintf(g_bench_event_log, "cddmastart iop %u waiting %d blocks %u\n", psxRegs.cycle, cdvd.WaitingDMA ? 1 : 0, (u32)HW_DMA3_BCR_H16);
 			if (cdvd.WaitingDMA)
 			{
 				PSX_INT(IopEvt_CdvdRead, (cdvd.BlockSize / 4) * 12); //Data should be already buffered so simulate DMA time
