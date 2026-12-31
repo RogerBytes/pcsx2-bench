@@ -100,14 +100,18 @@ __fi uint dmacInterrupt()
 	return 0x800;
 }
 
+u32 g_bench_intc_raised[32], g_bench_dmac_raised[32]; // (31/12, bench) each cause raised in the field (Counters.cpp prints them)
+
 void hwIntcIrq(int n)
 {
+	g_bench_intc_raised[n & 31]++;
 	psHu32(INTC_STAT) |= 1<<n;
 	if(psHu32(INTC_MASK) & (1<<n))cpuTestINTCInts();
 }
 
 void hwDmacIrq(int n)
 {
+	g_bench_dmac_raised[n & 31]++;
 	psHu32(DMAC_STAT) |= 1<<n;
 	if(psHu16(DMAC_STAT+2) & (1<<n))cpuTestDMACInts();
 }

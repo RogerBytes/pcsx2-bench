@@ -10,6 +10,7 @@
 #include <cmath>
 
 #include "Common.h"
+#include <cstring>
 #include "R3000A.h"
 #include "Counters.h"
 #include "IopCounters.h"
@@ -500,6 +501,24 @@ static __fi void VSyncStart(u64 sCycle)
 	if (g_bench_event_log) // (25/12, bench) each vsync's IOP cycle: where the game's polls of a disc read's end fall
 		std::fprintf(g_bench_event_log, "frame %u vsync iop %u ee %u snd %llu\n", static_cast<u32>(g_FrameCount), psxRegs.cycle, cpuRegs.cycle,
 			static_cast<unsigned long long>(g_bench_sound_samples));
+	{
+		// (31/12, bench) the field's INTC and DMAC causes raised (Hw.cpp), beside the port's "[bench] act" lines
+		extern u32 g_bench_intc_raised[32], g_bench_dmac_raised[32];
+		if (g_bench_event_log)
+		{
+			std::fprintf(g_bench_event_log, "frame %u act intc", static_cast<u32>(g_FrameCount));
+			for (int k = 0; k < 32; k++)
+				if (g_bench_intc_raised[k])
+					std::fprintf(g_bench_event_log, " %d:%u", k, g_bench_intc_raised[k]);
+			std::fprintf(g_bench_event_log, " dmac");
+			for (int k = 0; k < 32; k++)
+				if (g_bench_dmac_raised[k])
+					std::fprintf(g_bench_event_log, " %d:%u", k, g_bench_dmac_raised[k]);
+			std::fprintf(g_bench_event_log, "\n");
+		}
+		std::memset(g_bench_intc_raised, 0, sizeof(g_bench_intc_raised));
+		std::memset(g_bench_dmac_raised, 0, sizeof(g_bench_dmac_raised));
+	}
 	{
 		// (24/12, bench) the EE's busy and idle cycles since the last vsync (R5900.cpp), one line a vsync
 		static std::FILE* log = [] {
