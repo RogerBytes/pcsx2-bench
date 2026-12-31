@@ -1265,6 +1265,7 @@ __fi void cdvdActionInterrupt()
 	cdvdSetIrq();
 }
 
+extern std::FILE* g_bench_event_log;
 __fi void cdvdSectorReady()
 {
 	if (cdvd.nextSectorsBuffered < 16)
@@ -1272,6 +1273,8 @@ __fi void cdvdSectorReady()
 		cdvd.nextSectorsBuffered++;
 		CDVD_LOG("Buffering sector");
 	}
+	if (g_bench_event_log) // (31/12, bench) each sector the drive reads ahead: its IOP cycle and the read-ahead then
+		std::fprintf(g_bench_event_log, "cdready iop %u buffered %u\n", psxRegs.cycle, cdvd.nextSectorsBuffered);
 
 	if (cdvd.nextSectorsBuffered < 16)
 		CDVDSECTORREADY_INT(cdvd.ReadTime);
