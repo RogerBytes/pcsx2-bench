@@ -514,7 +514,16 @@ static __fi void VSyncStart(u64 sCycle)
 			for (int k = 0; k < 32; k++)
 				if (g_bench_dmac_raised[k])
 					std::fprintf(g_bench_event_log, " %d:%u", k, g_bench_dmac_raised[k]);
+			extern u32 g_bench_iop_raised[32];
+			std::fprintf(g_bench_event_log, " iop");
+			for (int k = 0; k < 32; k++)
+				if (g_bench_iop_raised[k])
+					std::fprintf(g_bench_event_log, " %d:%u", k, g_bench_iop_raised[k]);
 			std::fprintf(g_bench_event_log, "\n");
+		}
+		{
+			extern u32 g_bench_iop_raised[32];
+			std::memset(g_bench_iop_raised, 0, sizeof(g_bench_iop_raised));
 		}
 		std::memset(g_bench_intc_raised, 0, sizeof(g_bench_intc_raised));
 		std::memset(g_bench_dmac_raised, 0, sizeof(g_bench_dmac_raised));

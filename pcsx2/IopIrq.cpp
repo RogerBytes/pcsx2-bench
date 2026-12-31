@@ -45,8 +45,11 @@ void spu2Irq()
 	iopIntcIrq(9);
 }
 
+u32 g_bench_iop_raised[32]; // (31/12, bench) each IOP interrupt line raised in the field (Counters.cpp prints them)
+
 void iopIntcIrq(uint irqType)
 {
+	g_bench_iop_raised[irqType & 31]++;
 	psxHu32(HW_ISTAT) |= 1 << irqType;
 	iopTestIntc();
 }
