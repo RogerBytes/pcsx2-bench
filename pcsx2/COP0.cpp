@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include <cstdio>
+#include <cstdlib>
+extern std::FILE* g_bench_event_log;
+#include "Counters.h"
 #include "COP0.h"
 
 // Updates the CPU's mode of operation (either, Kernel, Supervisor, or User modes).
@@ -648,6 +652,13 @@ cpuRegs.PERF.n.pccr, cpuRegs.PERF.n.pcr0, cpuRegs.PERF.n.pcr1, _Imm_ & 0x3F);*/
 
 #endif
 
+		{
+			// (31/12, bench: BENCH_KERNEL_TIMES) each return from the kernel (a call's or an interrupt's end)
+			static const bool s_kernel_times = [] { const char* e = std::getenv("BENCH_KERNEL_TIMES"); return e && *e; }();
+			if (::g_bench_event_log && s_kernel_times)
+				std::fprintf(::g_bench_event_log, "frame %u eret to 0x%x ee %u\n", static_cast<u32>(g_FrameCount),
+					cpuRegs.CP0.n.Status.b.ERL ? cpuRegs.CP0.n.ErrorEPC : cpuRegs.CP0.n.EPC, cpuRegs.cycle);
+		}
 		if (cpuRegs.CP0.n.Status.b.ERL)
 		{
 			cpuRegs.pc = cpuRegs.CP0.n.ErrorEPC;

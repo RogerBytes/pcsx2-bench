@@ -919,6 +919,12 @@ void SYSCALL()
 
 	BIOS_LOG("Bios call: %s (%x)", R5900::bios[call], call);
 	{
+		// (31/12, bench: BENCH_KERNEL_TIMES) every kernel call's entry, paired by the bench with the ERET after it: the
+		// time the console's kernel spends in each call (the port's native kernel charges nothing)
+		static const bool s_kernel_times = [] { const char* e = std::getenv("BENCH_KERNEL_TIMES"); return e && *e; }();
+		if (::g_bench_event_log && s_kernel_times)
+			std::fprintf(::g_bench_event_log, "frame %u ksys 0x%x ra 0x%x ee %u\n", static_cast<u32>(g_FrameCount), call,
+				cpuRegs.GPR.n.ra.UL[0], cpuRegs.cycle);
 		// (25/12, bench) the thread and semaphore calls (0x20-0x4f): which threads the game makes and starts, beside
 		// the port's (its event log), with the caller and the first arguments
 		if (::g_bench_event_log && call >= 0x20 && call <= 0x4f && call != 0x2f)

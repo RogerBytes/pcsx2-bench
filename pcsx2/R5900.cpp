@@ -102,6 +102,13 @@ __ri void cpuException(u32 code, u32 bd)
 	bool errLevel2, checkStatus;
 	u32 offset = 0;
 
+	{
+		// (31/12, bench: BENCH_KERNEL_TIMES) each interrupt's entry into the kernel (code 0): paired with its ERET
+		static const bool s_kernel_times = [] { const char* e = std::getenv("BENCH_KERNEL_TIMES"); return e && *e; }();
+		if (g_bench_event_log && s_kernel_times && (code & 0x7C) == 0)
+			std::fprintf(g_bench_event_log, "frame %u kint pc 0x%x stat 0x%x ee %u\n", static_cast<u32>(g_FrameCount), cpuRegs.pc,
+				psHu32(INTC_STAT), cpuRegs.cycle);
+	}
     cpuRegs.branch = 0;		// Tells the interpreter that an exception occurred during a branch.
 	cpuRegs.CP0.n.Cause = code & 0xffff;
 
