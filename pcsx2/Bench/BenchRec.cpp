@@ -181,7 +181,7 @@ namespace BozoBench
 	{
 		// called by recMemcheck for a check that hit (ecx = the access's address); emits the call for a log-only one
 		const auto checks = CBreakPoints::GetMemChecks(BREAKPOINT_EE);
-		if (!(checks[i].result & MEMCHECK_LOG))
+		if (!(checks[i].result & kMemcheckLog))
 			return false;
 		xMOV(ptr32[&s_access_addr], ecx);
 		xMOV(ptr32[&s_access_op], op);

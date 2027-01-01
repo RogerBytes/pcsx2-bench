@@ -1,0 +1,800 @@
+[
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"CDVD/CDVD.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\tBOZO_BENCH(CdvdSectorReady());"
+  ],
+  "after": [
+   "CDVD_LOG(\"Buffering sector\");",
+   "}"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\t\tBOZO_BENCH(CdvdWaitDma());"
+  ],
+  "after": [
+   "cdvd.WaitingDMA = true;"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(CdvdSectorHanded());"
+  ],
+  "after": [
+   "cdvd.nextSectorsBuffered--;",
+   "CDVDSECTORREADY_INT(cdvd.ReadTime);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\t\tBOZO_BENCH(CdvdReadDone());"
+  ],
+  "after": [
+   "if (--cdvd.SectorCnt <= 0)",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\t\t\t\treturn BOZO_BENCH(CdvdSeekServed(newsector, delta, (cdvd.BlockSize / 4) * 12));"
+  ],
+  "replaces": [
+   "return (cdvd.BlockSize / 4) * 12;"
+  ],
+  "after": [
+   "delta = 1; // Forces it to use the rotational delay since we have no sectors buffered and it isn't buffering any.",
+   "}",
+   "}",
+   "else"
+  ],
+  "nth": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\tBOZO_BENCH(CdvdSeek(newsector, delta, isSeeking));"
+  ],
+  "after": [
+   "seektime += drive_speed_change_cycles;"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\tBOZO_BENCH(CdvdSeekTime(seektime));"
+  ],
+  "after": [
+   "{",
+   "CDVDSECTORREADY_INT(seektime);",
+   "}"
+  ],
+  "nth": 0,
+  "gap": 1
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\t\tBOZO_BENCH(CdvdRead());"
+  ],
+  "after": [
+   "{",
+   "// Assign the seek to sector based on cdvd.Param[0]-[3], and the number of  sectors based on cdvd.Param[4]-[7].",
+   "cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);",
+   "cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\t\tBOZO_BENCH(CdvdRead());"
+  ],
+  "after": [
+   "cdvdSetIrq();",
+   "return;",
+   "}",
+   "// Assign the seek to sector based on cdvd.Param[0]-[3], and the number of  sectors based on cdvd.Param[4]-[7].",
+   "cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);",
+   "cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\t\tBOZO_BENCH(CdvdRead());"
+  ],
+  "after": [
+   "cdvdSetIrq();",
+   "return;",
+   "}",
+   "// Assign the seek to sector based on cdvd.Param[0]-[3], and the number of  sectors based on cdvd.Param[4]-[7].",
+   "cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);",
+   "cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);"
+  ],
+  "nth": 1,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/CDVD.cpp",
+  "lines": [
+   "\t\t\t\tBOZO_BENCH(CdvdClock());"
+  ],
+  "after": [
+   "case 0x08: // CdReadRTC (0:8)"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/Ps1CD.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"R3000A.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CDVD/Ps1CD.cpp",
+  "lines": [
+   "\t\t\tBOZO_BENCH(CdvdDmaStart((u32)HW_DMA3_BCR_H16));"
+  ],
+  "after": [
+   "if (HW_DMA3_BCR_H16 == 0)",
+   "break;"
+  ],
+  "nth": 0,
+  "gap": 1
+ },
+ {
+  "file": "pcsx2/CMakeLists.txt",
+  "lines": [
+   "\tBench/BenchBreakpoints.cpp # BOZO_BENCH: the bench's code (Bench/)",
+   "\tBench/BenchDma.cpp",
+   "\tBench/BenchEvents.cpp",
+   "\tBench/BenchPine.cpp",
+   "\tBench/BenchVM.cpp"
+  ],
+  "after": [
+   "set(pcsx2Sources"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/CMakeLists.txt",
+  "lines": [
+   "\tBench/BenchRec.cpp # BOZO_BENCH"
+  ],
+  "after": [
+   "set(pcsx2x86Sources"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/COP0.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/COP0.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(Eret());"
+  ],
+  "after": [
+   "#endif"
+  ],
+  "nth": 0,
+  "gap": 1
+ },
+ {
+  "file": "pcsx2/Counters.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Counters.cpp",
+  "lines": [
+   "\tBOZO_BENCH(VSyncStart());"
+  ],
+  "after": [
+   "static __fi void VSyncStart(u64 sCycle)",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Counters.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(VSyncHold());"
+  ],
+  "after": [
+   "hsyncCounter.deltaCycles += vSyncInfo.hSyncError;"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/DebugTools/Breakpoints.h",
+  "lines": [
+   "\tstatic void AddMemCheckQuiet(BreakPointCpu cpu, u32 start, u32 end, MemCheckCondition cond, MemCheckResult result); // BOZO_BENCH: Bench/BenchBreakpoints.cpp",
+   "\tstatic void ClearAllMemChecksQuiet(); // BOZO_BENCH: Bench/BenchBreakpoints.cpp"
+  ],
+  "after": [
+   "static void ClearAllMemChecks();"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Gif.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Gif.cpp",
+  "lines": [
+   "\tBOZO_BENCH(DmaDigest(\"gif\", gifch.chcr.MOD == CHAIN_MODE, gifch.madr, gifch.qwc, gifch.tadr, true));"
+  ],
+  "after": [
+   "void dmaGIF()",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Hw.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Hw.cpp",
+  "lines": [
+   "\tBOZO_BENCH(IntcRaised(n));"
+  ],
+  "after": [
+   "void hwIntcIrq(int n)",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Hw.cpp",
+  "lines": [
+   "\tBOZO_BENCH(DmacRaised(n));"
+  ],
+  "after": [
+   "void hwDmacIrq(int n)",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/IopIrq.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"DEV9/DEV9.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/IopIrq.cpp",
+  "lines": [
+   "\tBOZO_BENCH(IopIrqRaised(irqType));"
+  ],
+  "after": [
+   "void iopIntcIrq(uint irqType)",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/PINE.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"PINE.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/PINE.cpp",
+  "lines": [
+   "\t\t\t\tif (BOZO_BENCH(PineCommand(buf[buf_cnt - 1], buf.data(), buf_cnt, ret_buffer.data(), ret_cnt, buf_size, MAX_IPC_RETURN_SIZE))) break;"
+  ],
+  "after": [
+   "default:",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/R3000A.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"R3000A.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/R3000A.cpp",
+  "lines": [
+   "\tBOZO_BENCH(IopEventTest());"
+  ],
+  "after": [
+   "psxRegs.iopNextEventCycle = psxRegs.cycle + iopWaitCycles;"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/R5900.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/R5900.cpp",
+  "lines": [
+   "\tif ((code & 0x7C) == 0) BOZO_BENCH(KernelInterrupt());"
+  ],
+  "after": [
+   "u32 offset = 0;"
+  ],
+  "nth": 0,
+  "gap": 1
+ },
+ {
+  "file": "pcsx2/R5900.cpp",
+  "lines": [
+   "\tBOZO_BENCH(EventTest());"
+  ],
+  "after": [
+   "__fi void _cpuEventTest_Shared()",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/R5900.cpp",
+  "lines": [
+   "\tif (BOZO_BENCH_EVENTS && (mask & 0x400)) BOZO_BENCH(IntcCheck(mask, cpuIntsEnabled(0x400)));"
+  ],
+  "after": [
+   "uint mask = intcInterrupt() | dmacInterrupt();"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/R5900OpcodeImpl.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/R5900OpcodeImpl.cpp",
+  "lines": [
+   "\tBOZO_BENCH(Syscall(call));"
+  ],
+  "after": [
+   "BIOS_LOG(\"Bios call: %s (%x)\", R5900::bios[call], call);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SIO/Pad/PadDualshock2.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"SIO/Pad/PadDualshock2.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SIO/Pad/PadDualshock2.cpp",
+  "lines": [
+   "\t\t\tBOZO_BENCH(PadCommand(this, this->unifiedSlot, commandByte, ret, this->currentCommand == Pad::Command::POLL));"
+  ],
+  "after": [
+   "ret = this->isInConfig ? static_cast<u8>(Pad::Mode::CONFIG) : static_cast<u8>(this->currentMode);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPR.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPR.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(DmaWriteFromSpr(spr0ch.madr, partialqwc * 16, spr0ch.sadr));"
+  ],
+  "after": [
+   "memcpy_from_spr((u8*)pMem, spr0ch.sadr, partialqwc*16);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPU2/Dma.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"SPU2/defs.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPU2/Dma.cpp",
+  "lines": [
+   "\tBOZO_BENCH(AutoDma(Index, size << 1));"
+  ],
+  "after": [
+   "int size = sz;",
+   "TimeUpdate(psxRegs.cycle);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPU2/spu2.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"SPU2/spu2.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPU2/spu2.cpp",
+  "lines": [
+   "\tBOZO_BENCH(SoundSample(clamp_mix(out.Left), clamp_mix(out.Right)));"
+  ],
+  "after": [
+   "__forceinline void spu2Output(StereoOut32 out)",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPU2/spu2sys.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"IopCounters.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPU2/spu2sys.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(KeyOn(core, vc));"
+  ],
+  "after": [
+   "Cores[core].Voices[vc].Start();"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SPU2/spu2sys.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(KeyOff(core, vc));"
+  ],
+  "after": [
+   "Cores[core].Voices[vc].ADSR.Release();"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Sif0.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"R3000A.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Sif0.cpp",
+  "lines": [
+   "\tBOZO_BENCH(DmaWrite(sif0ch.madr, readSize << 4, \"sif0\"));"
+  ],
+  "after": [
+   "sif0.fifo.read((u32*)ptag, readSize << 2);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Sif1.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"R3000A.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Sif1.cpp",
+  "lines": [
+   "\tBOZO_BENCH(DmaRead(sif1ch.madr, writeSize << 4, \"sif1\", reinterpret_cast<const u32*>(ptag)));"
+  ],
+  "after": [
+   "sif1.fifo.write((u32*)ptag, writeSize << 2);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/VMManager.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Achievements.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/VMManager.cpp",
+  "lines": [
+   "\tBOZO_BENCH(VSyncOnCPUThread());",
+   ""
+  ],
+  "after": [
+   "SetState(VMState::Paused);",
+   "}",
+   "}"
+  ],
+  "nth": 0,
+  "gap": 1
+ },
+ {
+  "file": "pcsx2/Vif1_Dma.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Vif1_Dma.cpp",
+  "lines": [
+   "\tif (vif1ch.chcr.DIR) BOZO_BENCH(DmaDigest(\"vif1\", vif1ch.chcr.MOD == CHAIN_MODE, vif1ch.madr, vif1ch.qwc, vif1ch.tadr, false));"
+  ],
+  "after": [
+   "void dmaVIF1()",
+   "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/ps2/BiosTools.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"common/FileSystem.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/ps2/BiosTools.cpp",
+  "lines": [
+   "\tconfigParams1.UC[0] = BOZO_BENCH(OsdScreen(configParams1.UC[0]));"
+  ],
+  "after": [
+   "configParams1.UC[0] = params[1] & 0x1F; // SPDIF, Screen mode, RGB/Comp, Jap/Eng Switch (Early bios)."
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/x86/iR3000A.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"iR3000A.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/x86/iR3000A.cpp",
+  "lines": [
+   "\tBOZO_BENCH(RecIopBlock(psxpc));"
+  ],
+  "after": [
+   "xFastCall((void*)PreBlockCheck, psxpc);",
+   "#endif"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/x86/ix86-32/iR5900.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"Common.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/x86/ix86-32/iR5900.cpp",
+  "lines": [
+   "\t\telse BOZO_BENCH(RecMemcheckLog(i, op, bits, store));"
+  ],
+  "after": [
+   "xFastCall((void*)dynarecMemcheck, eax);",
+   "}"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/x86/ix86-32/iR5900.cpp",
+  "lines": [
+   "\tif (needed == 0 || BOZO_BENCH(RecSkipMemcheck(pc)))"
+  ],
+  "replaces": [
+   "if (needed == 0)"
+  ],
+  "after": [
+   "const int needed = isMemcheckNeeded(pc);"
+  ],
+  "nth": 0
+ },
+ {
+  "file": "pcsx2/x86/ix86-32/iR5900.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(RecTrace(pc));"
+  ],
+  "after": [
+   "xFastCall((void*)CBreakPoints::CommitClearSkipFirst, BREAKPOINT_EE);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/x86/ix86-32/iR5900.cpp",
+  "lines": [
+   "\tconst int n2 = BOZO_BENCH(MemchecksCutBlocks()) ? isMemcheckNeeded(i) : 0;"
+  ],
+  "replaces": [
+   "const int n2 = isMemcheckNeeded(i);"
+  ],
+  "after": [
+   "const int n1 = isBreakpointNeeded(i);"
+  ],
+  "nth": 0
+ },
+ {
+  "file": "pcsx2/x86/ix86-32/iR5900.cpp",
+  "lines": [
+   "\t\tif (isBreakpointNeeded(i) != 0 || (BOZO_BENCH(MemchecksCutBlocks()) && isMemcheckNeeded(i) != 0))"
+  ],
+  "replaces": [
+   "if (isBreakpointNeeded(i) != 0 || isMemcheckNeeded(i) != 0)"
+  ],
+  "after": [
+   "// stop before breakpoints"
+  ],
+  "nth": 0
+ }
+]

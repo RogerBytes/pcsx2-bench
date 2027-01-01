@@ -296,7 +296,7 @@ namespace BozoBench
 					if (!g_watch_log)
 						return;
 					std::setvbuf(g_watch_log, nullptr, _IOLBF, 0);
-					CBreakPoints::AddMemCheckQuiet(BREAKPOINT_EE, address, address + (size ? size : 4), cond, MEMCHECK_LOG);
+					CBreakPoints::AddMemCheckQuiet(BREAKPOINT_EE, address, address + (size ? size : 4), cond, static_cast<MemCheckResult>(kMemcheckLog));
 					VMManager::Internal::ClearCPUExecutionCaches(); // the blocks compiled again with the check
 					ok = true;
 				}, true);

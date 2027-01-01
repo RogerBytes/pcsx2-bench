@@ -12,6 +12,10 @@
 
 namespace BozoBench
 {
+	// A log-only memcheck's result flag (PCSX2's MEMCHECK_LOG, 0x01, which its later versions no longer name): never
+	// MEMCHECK_BREAK's bit, so PCSX2 does not stop on it
+	inline constexpr int kMemcheckLog = 0x01;
+
 	// PINE 0x2C/0x2F: each watched access logged to this file, the VM not paused; only from pcs in [lo, hi) when hi != 0
 	extern std::FILE* g_watch_log;
 	extern u32 g_watch_pc_lo, g_watch_pc_hi;

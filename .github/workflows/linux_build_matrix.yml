@@ -3,6 +3,7 @@ name: 🐧 Bench AppImage
 # The BozoEngine bench's PCSX2: PCSX2's stable release with the bench's commits on top (pcsx2/Bench/, the
 # BOZO_BENCH(...) hooks). Only the Linux AppImage is built; each build of master (or of a stable/* branch made by
 # the weekly update) is published as its own release, bench-<PCSX2 version>-<commit>, which the bench pins by name.
+# dev-check (the weekly alert build on PCSX2's development head) is built only: no release, an issue if it fails.
 
 on:
   push:
@@ -13,6 +14,22 @@ on:
   workflow_call:
 
 jobs:
+  hooks:
+    # hooks.json must give master's PCSX2 files back from its PCSX2 release (pcsx2/Bench/apply_hooks.py check): the
+    # weekly update places the hooks from it
+    name: "Hooks list"
+    if: github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check hooks.json
+        run: |
+          git fetch --quiet https://github.com/PCSX2/pcsx2.git 'refs/tags/v*:refs/tags/v*'
+          base=$(git tag --merged HEAD --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]*[02468]\.[0-9]+$' | sort -V | tail -1)
+          python3 pcsx2/Bench/apply_hooks.py check "$base"
+
   build_linux_qt:
     name: "AppImage"
     uses: ./.github/workflows/linux_build_qt.yml
@@ -24,9 +41,27 @@ jobs:
       buildAppImage: true
     secrets: inherit
 
+  dev_alert:
+    name: "Alert: the bench's code broken by PCSX2's development"
+    if: failure() && github.ref_name == 'dev-check'
+    needs: build_linux_qt
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="${{ github.repository }}"
+          if [ -z "$(gh issue list -R "$repo" --state open --search '"Bench code broken" in:title' --json number --jq '.[].number')" ]; then
+            gh issue create -R "$repo" --title "Bench code broken by PCSX2's development (${GITHUB_SHA::9})" \
+              --body "The weekly alert build (branch dev-check: PCSX2's development head with the bench on it) failed: ${{ github.server_url }}/$repo/actions/runs/${{ github.run_id }}. The next stable PCSX2 will need pcsx2/Bench adapted before the bench can move to it."
+          fi
+
   bench_release:
     name: "Bench release"
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref_name != 'dev-check'
     needs: build_linux_qt
     runs-on: ubuntu-latest
     permissions:

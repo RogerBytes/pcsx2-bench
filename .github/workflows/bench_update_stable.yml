@@ -1,9 +1,14 @@
 name: 🔁 Bench update to PCSX2's latest stable
 
-# Once a week: when PCSX2 has published a stable release newer than the one under master, the bench's commits are
-# replayed onto it in a branch stable/<version> (master untouched), and its AppImage built and released
-# (bench-<version>-<commit>). The bench moves to it only when asked (fetch_pcsx2.py --use), after a non-regression
-# test. A conflict opens an issue here instead.
+# Once a week:
+#  - when PCSX2 has published a stable release newer than the one under master, the bench is put on it in a branch
+#    stable/<version> (master untouched): PCSX2's release, the bench's folder (pcsx2/Bench) and workflows copied from
+#    master, and the hooks in PCSX2's files placed by their landmarks (pcsx2/Bench/apply_hooks.py), not by git's line
+#    context: code that moved or was reformatted around a hook does not stop it. Then its AppImage is built and released
+#    (bench-<version>-<commit>); the bench moves to it only when asked (fetch_pcsx2.py --use), after a non-regression
+#    test. A hook whose landmark is gone opens an issue here, naming it.
+#  - (the alert build) the same on PCSX2's development head, pushed as the branch dev-check and built, never released:
+#    a change of PCSX2 that breaks the bench's code is seen (an issue opened) before it reaches a stable release.
 
 on:
   schedule:
@@ -18,12 +23,16 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [stable, dev]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: master
           fetch-depth: 0
-      - name: Replay the bench's commits onto the latest stable PCSX2
+      - name: Put the bench on PCSX2 (${{ matrix.target }})
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -32,34 +41,43 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/PCSX2/pcsx2.git
-          git fetch --quiet upstream 'refs/tags/v*:refs/tags/v*'
+          git fetch --quiet upstream master 'refs/tags/v*:refs/tags/v*'
           # PCSX2's stable releases have an even minor number (v2.8.2); the odd ones (v2.9.x) are its nightly builds
           stable() { grep -E '^v[0-9]+\.[0-9]*[02468]\.[0-9]+$' | sort -V | tail -1; }
-          newest=$(git tag --list 'v*' | stable)
           base=$(git tag --merged master --list 'v*' | stable)
-          echo "master is on $base, PCSX2's latest stable is $newest"
-          if [ "$newest" = "$base" ]; then
-            echo "nothing to do"
-            exit 0
+          if [ "${{ matrix.target }}" = stable ]; then
+            target=$(git tag --list 'v*' | stable)
+            echo "master is on $base, PCSX2's latest stable is $target"
+            if [ "$target" = "$base" ]; then
+              echo "nothing to do"
+              exit 0
+            fi
+            branch="stable/$target"
+            if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+              echo "$branch already made"
+              exit 0
+            fi
+          else
+            target=$(git rev-parse upstream/master)
+            branch="dev-check"
           fi
-          branch="stable/$newest"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "$branch already made"
-            exit 0
-          fi
-          git switch -c "$branch" master
-          if ! git rebase --onto "$newest" "$base" "$branch"; then
-            files=$(git diff --name-only --diff-filter=U | sed 's/^/- /')
-            git rebase --abort
-            title="Bench commits do not apply on PCSX2 $newest"
-            if [ -z "$(gh issue list -R "$repo" --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
-              gh issue create -R "$repo" --title "$title" --body "The weekly update could not replay master's bench commits (from $base) onto $newest. Files in conflict:
-
-          $files
-
-          To do by hand: \`git rebase --onto $newest $base\` on a copy of master, fix the conflicts, push it as $branch."
+          master=$(git rev-parse master)
+          git switch --quiet -c "$branch" "$target"
+          # PCSX2's own workflows out, the bench's in; the bench's folder from master
+          git rm -r -q --ignore-unmatch .github
+          git checkout "$master" -- .github pcsx2/Bench
+          if ! python3 pcsx2/Bench/apply_hooks.py apply > hooks.log 2>&1; then
+            cat hooks.log
+            title="Bench hooks not placed on PCSX2 ${{ matrix.target }} ($(echo "$target" | cut -c1-12))"
+            if [ -z "$(gh issue list -R "$repo" --state open --search "\"Bench hooks not placed\" in:title" --json number --jq '.[].number')" ]; then
+              body=$(printf 'The hooks below lost their landmark in PCSX2 %s (master is on %s):\n\n%s\n\nTo do by hand: place them, then run pcsx2/Bench/apply_hooks.py make <tag> on the result so hooks.json learns their new landmarks.' "$target" "$base" "$(grep 'NOT PLACED' hooks.log)")
+              gh issue create -R "$repo" --title "$title" --body "$body"
             fi
             exit 1
           fi
-          git push origin "$branch"
+          cat hooks.log
+          rm hooks.log
+          git add -A
+          git commit --quiet -m "bench: the bench on PCSX2 $(echo "$target" | cut -c1-12) (pcsx2/Bench, its hooks placed by landmarks)"
+          git push --quiet --force origin "$branch"
           gh workflow run linux_build_matrix.yml -R "$repo" --ref "$branch"
