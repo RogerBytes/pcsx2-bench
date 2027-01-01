@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "R3000A.h"
+#include "Bench/Bench.h"
 #include "Common.h"
 
 #include "Ps1CD.h"
@@ -1079,6 +1080,7 @@ void psxDma3(u32 madr, u32 bcr, u32 chcr)
 			if (HW_DMA3_BCR_H16 == 0)
 				break;
 
+			BOZO_BENCH(CdvdDmaStart((u32)HW_DMA3_BCR_H16));
 			if (cdvd.WaitingDMA)
 			{
 				PSX_INT(IopEvt_CdvdRead, (cdvd.BlockSize / 4) * 12); //Data should be already buffered so simulate DMA time

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 #include "GS.h"
 #include "Gif_Unit.h"
 #include "MTVU.h"
@@ -473,6 +474,7 @@ __fi void vif1Interrupt()
 
 void dmaVIF1()
 {
+	if (vif1ch.chcr.DIR) BOZO_BENCH(DmaDigest("vif1", vif1ch.chcr.MOD == CHAIN_MODE, vif1ch.madr, vif1ch.qwc, vif1ch.tadr, false));
 	VIF_LOG("dmaVIF1 chcr = %lx, madr = %lx, qwc  = %lx\n"
 			"        tadr = %lx, asr0 = %lx, asr1 = %lx",
 		vif1ch.chcr._u32, vif1ch.madr, vif1ch.qwc,

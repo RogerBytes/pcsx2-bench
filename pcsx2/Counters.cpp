@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "Common.h"
+#include "Bench/Bench.h"
 #include "R3000A.h"
 #include "Counters.h"
 #include "IopCounters.h"
@@ -486,6 +487,7 @@ static __fi void DoFMVSwitch()
 
 static __fi void VSyncStart(u64 sCycle)
 {
+	BOZO_BENCH(VSyncStart());
 	// End-of-frame tasks.
 	DoFMVSwitch();
 	VMManager::Internal::VSyncOnCPUThread();
@@ -617,6 +619,7 @@ __fi void rcntUpdate_vSync()
 
 		// Accumulate hsync rounding errors:
 		hsyncCounter.deltaCycles += vSyncInfo.hSyncError;
+		BOZO_BENCH(VSyncHold());
 
 #ifdef VSYNC_DEBUG
 		vblankinc++;

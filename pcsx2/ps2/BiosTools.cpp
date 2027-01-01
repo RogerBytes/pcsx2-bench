@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "common/FileSystem.h"
+#include "Bench/Bench.h"
 #include "common/Path.h"
 #include "common/StringUtil.h"
 #include "CDVD/CDVD.h"
@@ -61,6 +62,7 @@ void ReadOSDConfigParames()
 	cdvdReadLanguageParams(params);
 
 	configParams1.UC[0] = params[1] & 0x1F; // SPDIF, Screen mode, RGB/Comp, Jap/Eng Switch (Early bios).
+	configParams1.UC[0] = BOZO_BENCH(OsdScreen(configParams1.UC[0]));
 	configParams1.ps1drvConfig = params[0]; // PS1 Mode Settings.
 	configParams1.version = (params[2] & 0xE0) >> 5; // OSD Ver (Not sure but best guess).
 	configParams1.language = params[2] & 0x1F; // Language.

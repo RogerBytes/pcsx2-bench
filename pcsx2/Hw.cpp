@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 #include "Gif_Unit.h"
 #include "Hardware.h"
 #include "SPU2/spu2.h"
@@ -102,12 +103,14 @@ __fi uint dmacInterrupt()
 
 void hwIntcIrq(int n)
 {
+	BOZO_BENCH(IntcRaised(n));
 	psHu32(INTC_STAT) |= 1<<n;
 	if(psHu32(INTC_MASK) & (1<<n))cpuTestINTCInts();
 }
 
 void hwDmacIrq(int n)
 {
+	BOZO_BENCH(DmacRaised(n));
 	psHu32(DMAC_STAT) |= 1<<n;
 	if(psHu16(DMAC_STAT+2) & (1<<n))cpuTestDMACInts();
 }

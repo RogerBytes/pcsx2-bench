@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "iR3000A.h"
+#include "Bench/Bench.h"
 #include "Host.h"
 #include "R3000A.h"
 #include "BaseblockEx.h"
@@ -1686,6 +1687,7 @@ static void iopRecRecompile(const u32 startpc)
 #ifdef TRACE_BLOCKS
 	xFastCall((void*)PreBlockCheck, psxpc);
 #endif
+	BOZO_BENCH(RecIopBlock(psxpc));
 
 	// go until the next branch
 	i = startpc;

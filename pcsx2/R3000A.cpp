@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "R3000A.h"
+#include "Bench/Bench.h"
 #include "Common.h"
 
 #include "SIO/Sio0.h"
@@ -207,6 +208,7 @@ static __fi void _psxTestInterrupts()
 __ri void iopEventTest()
 {
 	psxRegs.iopNextEventCycle = psxRegs.cycle + iopWaitCycles;
+	BOZO_BENCH(IopEventTest());
 
 	if (psxTestCycle(psxNextStartCounter, psxNextDeltaCounter))
 	{

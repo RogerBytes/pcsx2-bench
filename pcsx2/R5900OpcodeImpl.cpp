@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 
 #include <float.h>
 
@@ -915,6 +916,7 @@ void SYSCALL()
 		call = cpuRegs.GPR.n.v1.UC[0];
 
 	BIOS_LOG("Bios call: %s (%x)", R5900::bios[call], call);
+	BOZO_BENCH(Syscall(call));
 
 
 	switch (static_cast<Syscall>(call))

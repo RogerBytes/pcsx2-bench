@@ -4,6 +4,7 @@
 #define _PC_	// disables MIPS opcode macros.
 
 #include "R3000A.h"
+#include "Bench/Bench.h"
 #include "Common.h"
 #include "Sif.h"
 #include "IopHw.h"
@@ -38,6 +39,7 @@ static __fi bool WriteFifoToEE()
 	}
 
 	sif0.fifo.read((u32*)ptag, readSize << 2);
+	BOZO_BENCH(DmaWrite(sif0ch.madr, readSize << 4, "sif0"));
 
 	// Clearing handled by vtlb memory protection and manual blocks.
 	//Cpu->Clear(sif0ch.madr, readSize*4);

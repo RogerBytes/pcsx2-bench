@@ -53,6 +53,11 @@ endif(WIN32)
 
 # Main pcsx2 source
 set(pcsx2Sources
+	Bench/BenchBreakpoints.cpp # BOZO_BENCH: the bench's code (Bench/)
+	Bench/BenchDma.cpp
+	Bench/BenchEvents.cpp
+	Bench/BenchPine.cpp
+	Bench/BenchVM.cpp
 	Achievements.cpp
 	BuildVersion.cpp
 	Cache.cpp
@@ -981,6 +986,7 @@ set(pcsx2WindowsSources
 
 # x86 sources
 set(pcsx2x86Sources
+	Bench/BenchRec.cpp # BOZO_BENCH
 	x86/BaseblockEx.cpp
 	x86/iCOP0.cpp
 	x86/iCore.cpp

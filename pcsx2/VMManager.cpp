@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Achievements.h"
+#include "Bench/Bench.h"
 #include "BuildVersion.h"
 #include "CDVD/CDVD.h"
 #include "CDVD/IsoReader.h"
@@ -2916,6 +2917,8 @@ void VMManager::Internal::VSyncOnCPUThread()
 			SetState(VMState::Paused);
 		}
 	}
+
+	BOZO_BENCH(VSyncOnCPUThread());
 
 	Achievements::FrameUpdate();
 

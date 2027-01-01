@@ -8,6 +8,7 @@
 // Contents should be cross-platform compatible whenever possible.
 
 #include "IopCounters.h"
+#include "Bench/Bench.h"
 #include "IopDma.h"
 #include "IopHw.h"
 #include "R3000A.h"
@@ -1588,6 +1589,7 @@ void StartVoices(int core, u32 value)
 			continue;
 
 		Cores[core].Voices[vc].Start();
+		BOZO_BENCH(KeyOn(core, vc));
 
 		if (IsDevBuild)
 		{
@@ -1616,6 +1618,7 @@ void StopVoices(int core, u32 value)
 			continue;
 
 		Cores[core].Voices[vc].ADSR.Release();
+		BOZO_BENCH(KeyOff(core, vc));
 		if (SPU2::MsgKeyOnOff())
 			SPU2::ConLog("* SPU2: KeyOff: Core %d; Voice %d.\n", core, vc);
 	}

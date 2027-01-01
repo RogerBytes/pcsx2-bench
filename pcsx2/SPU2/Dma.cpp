@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "SPU2/defs.h"
+#include "Bench/Bench.h"
 #include "SPU2/Debug.h"
 #include "SPU2/Dma.h"
 #include "SPU2/spu2.h"
@@ -153,6 +154,7 @@ void V_Core::StartADMAWrite(u16* pMem, u32 sz)
 	int size = sz;
 
 	TimeUpdate(psxRegs.cycle);
+	BOZO_BENCH(AutoDma(Index, size << 1));
 
 	if (SPU2::MsgAutoDMA())
 	{

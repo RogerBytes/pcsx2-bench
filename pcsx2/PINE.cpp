@@ -7,6 +7,7 @@
 #include "Elfheader.h"
 #include "SaveState.h"
 #include "PINE.h"
+#include "Bench/Bench.h"
 #include "VMManager.h"
 #include "vtlb.h"
 #include "common/Error.h"
@@ -748,6 +749,7 @@ PINEServer::IPCBuffer PINEServer::ParseCommand(std::span<u8> buf, std::vector<u8
 			}
 			default:
 			{
+				if (BOZO_BENCH(PineCommand(buf[buf_cnt - 1], buf.data(), buf_cnt, ret_buffer.data(), ret_cnt, buf_size, MAX_IPC_RETURN_SIZE))) break;
 			error:
 				return IPCBuffer{5, MakeFailIPC(ret_buffer)};
 			}

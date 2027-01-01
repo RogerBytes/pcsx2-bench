@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "CDVD/CDVD.h"
+#include "Bench/Bench.h"
 #include "CDVD/Ps1CD.h"
 #include "CDVD/CDVD_internal.h"
 #include "CDVD/IsoReader.h"
@@ -1271,6 +1272,7 @@ __fi void cdvdSectorReady()
 		cdvd.nextSectorsBuffered++;
 		CDVD_LOG("Buffering sector");
 	}
+	BOZO_BENCH(CdvdSectorReady());
 
 	if (cdvd.nextSectorsBuffered < 16)
 		CDVDSECTORREADY_INT(cdvd.ReadTime);
@@ -1384,17 +1386,20 @@ __fi void cdvdReadInterrupt()
 			}*/
 			cdvdUpdateStatus(CDVD_STATUS_PAUSE);
 			cdvd.WaitingDMA = true;
+			BOZO_BENCH(CdvdWaitDma());
 			return;
 		}
 
 		cdvd.nextSectorsBuffered--;
 		CDVDSECTORREADY_INT(cdvd.ReadTime);
+		BOZO_BENCH(CdvdSectorHanded());
 
 		cdvd.CurrentSector++;
 		cdvd.SeekToSector++;
 
 		if (--cdvd.SectorCnt <= 0)
 		{
+			BOZO_BENCH(CdvdReadDone());
 			// Setting the data ready flag fixes a black screen loading issue in
 			// Street Fighter Ex3 (NTSC-J version).
 			cdvdSetIrq();
@@ -1536,7 +1541,7 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 					}
 				}
 				else
-					return (cdvd.BlockSize / 4) * 12;
+					return BOZO_BENCH(CdvdSeekServed(newsector, delta, (cdvd.BlockSize / 4) * 12));
 			}
 			else
 			{
@@ -1551,6 +1556,7 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 	}
 
 	seektime += drive_speed_change_cycles;
+	BOZO_BENCH(CdvdSeek(newsector, delta, isSeeking));
 
 	// Only do this on reads, the seek kind of accounts for this and then it reads the sectors after
 	if ((delta || cdvd.Action == cdvdAction_Seek) && !isSeeking && !cdvd.nextSectorsBuffered)
@@ -1583,6 +1589,7 @@ static uint cdvdStartSeek(uint newsector, CDVD_MODE_TYPE mode, bool transition_t
 		CDVDSECTORREADY_INT(seektime);
 	}
 
+	BOZO_BENCH(CdvdSeekTime(seektime));
 	return seektime;
 }
 
@@ -1989,6 +1996,7 @@ static void cdvdWrite04(u8 rt)
 			// Assign the seek to sector based on cdvd.Param[0]-[3], and the number of  sectors based on cdvd.Param[4]-[7].
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
+			BOZO_BENCH(CdvdRead());
 			cdvd.RetryCntMax = (cdvd.NCMDParamBuff[8] == 0) ? 0x100 : cdvd.NCMDParamBuff[8];
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
 
@@ -2118,6 +2126,7 @@ static void cdvdWrite04(u8 rt)
 			// Assign the seek to sector based on cdvd.Param[0]-[3], and the number of  sectors based on cdvd.Param[4]-[7].
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
+			BOZO_BENCH(CdvdRead());
 			cdvd.RetryCntMax = (cdvd.NCMDParamBuff[8] == 0) ? 0x100 : cdvd.NCMDParamBuff[8];
 
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
@@ -2215,6 +2224,7 @@ static void cdvdWrite04(u8 rt)
 			// Assign the seek to sector based on cdvd.Param[0]-[3], and the number of  sectors based on cdvd.Param[4]-[7].
 			cdvd.SeekToSector = GetBufferU32(&cdvd.NCMDParamBuff[0], 0);
 			cdvd.SectorCnt = GetBufferU32(&cdvd.NCMDParamBuff[0], 4);
+			BOZO_BENCH(CdvdRead());
 
 			const u32 oldSpindleCtrl = cdvd.SpindlCtrl;
 
@@ -2507,6 +2517,7 @@ static void cdvdWrite16(u8 rt) // SCOMMAND
 				break;
 
 			case 0x08: // CdReadRTC (0:8)
+				BOZO_BENCH(CdvdClock());
 				SetSCMDResultSize(8);
 				cdvd.SCMDResultBuff[0] = 0;
 				cdvd.SCMDResultBuff[1] = itob(cdvd.RTC.second); //Seconds
