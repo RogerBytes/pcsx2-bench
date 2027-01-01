@@ -63,6 +63,16 @@ jobs:
         with:
            fetch-depth: 0
 
+      # (the bench) a branch the weekly update put on another PCSX2 carries that PCSX2's build scripts (its
+      # dependencies) in .bench-ci/scripts: used in place of these (a workflow may not push into .github/workflows)
+      - name: Bench, this PCSX2's build scripts
+        shell: bash
+        run: |
+          if [ -d .bench-ci/scripts ]; then
+            rm -rf .github/workflows/scripts
+            cp -r .bench-ci/scripts .github/workflows/scripts
+          fi
+
       # actions/checkout elides tags, fetch them primarily for releases
       - name: Fetch Tags
         if: ${{ inputs.fetchTags }}
