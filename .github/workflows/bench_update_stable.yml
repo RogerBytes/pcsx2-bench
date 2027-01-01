@@ -63,9 +63,14 @@ jobs:
           fi
           master=$(git rev-parse master)
           git switch --quiet -c "$branch" "$target"
-          # PCSX2's own workflows out, the bench's in; the bench's folder from master
-          git rm -r -q --ignore-unmatch .github
-          git checkout "$master" -- .github pcsx2/Bench
+          # PCSX2's own workflows out but its build steps (linux_build_qt.yml) and scripts (its dependencies, which a new
+          # PCSX2 may need newer: the dev-check of 01/01/2027 failed on the old shaderc) kept; the bench's two workflows
+          # and its folder from master
+          for w in .github/workflows/*.yml; do
+            [ "$(basename "$w")" = linux_build_qt.yml ] || git rm -q "$w"
+          done
+          git rm -q --ignore-unmatch .github/dependabot.yml
+          git checkout "$master" -- .github/workflows/linux_build_matrix.yml .github/workflows/bench_update_stable.yml pcsx2/Bench
           if ! python3 pcsx2/Bench/apply_hooks.py apply > hooks.log 2>&1; then
             cat hooks.log
             title="Bench hooks not placed on PCSX2 ${{ matrix.target }} ($(echo "$target" | cut -c1-12))"
