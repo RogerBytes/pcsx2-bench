@@ -11,6 +11,9 @@
 #include "Memory.h"
 #include "R5900.h"
 #include "VMManager.h"
+#include "Config.h"
+#include "Input/InputManager.h"
+#include "Recording/InputRecording.h"
 
 #include <atomic>
 #include <chrono>
@@ -77,10 +80,17 @@ namespace BozoBench
 
 	void VSyncHold()
 	{
-		// after a hold, the pad's input polled again (the bench's presses set while held)
+		// after a hold, the pad's input polled again (the bench's presses set while held). (01/01/2027, B059/B060: the
+		// reference ended 26, then 69 vsyncs short of its recording, one frame for each hold) not through
+		// PollInputOnCPUThread: it also steps the input recording's frame counter, so each hold skipped a frame of the
+		// recording and the reference depended on how many states and pictures the bench took; the pad read again, the
+		// recording's frame applied again (the same frame), its counter left as it is
 		if (LockstepHold())
 		{
-			VMManager::Internal::PollInputOnCPUThread();
+			Host::PumpMessagesOnCPUThread();
+			InputManager::PollSources();
+			if (EmuConfig.EnableRecordingTools)
+				g_InputRecording.handleControllerDataUpdate();
 			if (VMManager::Internal::IsExecutionInterrupted())
 				Cpu->ExitExecution();
 		}
