@@ -1,0 +1,65 @@
+name: 🔁 Bench update to PCSX2's latest stable
+
+# Once a week: when PCSX2 has published a stable release newer than the one under master, the bench's commits are
+# replayed onto it in a branch stable/<version> (master untouched), and its AppImage built and released
+# (bench-<version>-<commit>). The bench moves to it only when asked (fetch_pcsx2.py --use), after a non-regression
+# test. A conflict opens an issue here instead.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Replay the bench's commits onto the latest stable PCSX2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="${{ github.repository }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/PCSX2/pcsx2.git
+          git fetch --quiet upstream 'refs/tags/v*:refs/tags/v*'
+          # PCSX2's stable releases have an even minor number (v2.8.2); the odd ones (v2.9.x) are its nightly builds
+          stable() { grep -E '^v[0-9]+\.[0-9]*[02468]\.[0-9]+$' | sort -V | tail -1; }
+          newest=$(git tag --list 'v*' | stable)
+          base=$(git tag --merged master --list 'v*' | stable)
+          echo "master is on $base, PCSX2's latest stable is $newest"
+          if [ "$newest" = "$base" ]; then
+            echo "nothing to do"
+            exit 0
+          fi
+          branch="stable/$newest"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch already made"
+            exit 0
+          fi
+          git switch -c "$branch" master
+          if ! git rebase --onto "$newest" "$base" "$branch"; then
+            files=$(git diff --name-only --diff-filter=U | sed 's/^/- /')
+            git rebase --abort
+            title="Bench commits do not apply on PCSX2 $newest"
+            if [ -z "$(gh issue list -R "$repo" --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
+              gh issue create -R "$repo" --title "$title" --body "The weekly update could not replay master's bench commits (from $base) onto $newest. Files in conflict:
+
+          $files
+
+          To do by hand: \`git rebase --onto $newest $base\` on a copy of master, fix the conflicts, push it as $branch."
+            fi
+            exit 1
+          fi
+          git push origin "$branch"
+          gh workflow run linux_build_matrix.yml -R "$repo" --ref "$branch"
