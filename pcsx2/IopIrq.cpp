@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "DEV9/DEV9.h"
+#include "Bench/Bench.h"
 #include "USB/USB.h"
 #include "IopHw.h"
 #include "IopDma.h"
@@ -47,6 +48,7 @@ void spu2Irq()
 
 void iopIntcIrq(uint irqType)
 {
+	BOZO_BENCH(IopIrqRaised(irqType));
 	psxHu32(HW_ISTAT) |= 1 << irqType;
 	iopTestIntc();
 }

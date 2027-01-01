@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 #include "COP0.h"
 
 // Updates the CPU's mode of operation (either, Kernel, Supervisor, or User modes).
@@ -648,6 +649,7 @@ cpuRegs.PERF.n.pccr, cpuRegs.PERF.n.pcr0, cpuRegs.PERF.n.pcr1, _Imm_ & 0x3F);*/
 
 #endif
 
+		BOZO_BENCH(Eret());
 		if (cpuRegs.CP0.n.Status.b.ERL)
 		{
 			cpuRegs.pc = cpuRegs.CP0.n.ErrorEPC;

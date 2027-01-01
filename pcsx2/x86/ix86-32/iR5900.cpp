@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 #include "CDVD/CDVD.h"
 #include "DebugTools/Breakpoints.h"
 #include "Elfheader.h"
@@ -1645,6 +1646,7 @@ void recMemcheck(u32 op, u32 bits, bool store)
 			xMOV(eax, i);
 			xFastCall((void*)dynarecMemcheck, eax);
 		}
+		else BOZO_BENCH(RecMemcheckLog(i, op, bits, store));
 
 		next1.SetTarget();
 		next2.SetTarget();
@@ -1665,7 +1667,7 @@ bool encodeBreakpoint()
 bool encodeMemcheck()
 {
 	const int needed = isMemcheckNeeded(pc);
-	if (needed == 0)
+	if (needed == 0 || BOZO_BENCH(RecSkipMemcheck(pc)))
 		return false;
 
 	const u32 op = memRead32(needed == 2 ? pc + 4 : pc);
@@ -1703,6 +1705,7 @@ void recompileNextInstruction(bool delayslot, bool swapped_delay_slot)
 	{
 		if(encodeBreakpoint() || encodeMemcheck())
 			xFastCall((void*)CBreakPoints::CommitClearSkipFirst, BREAKPOINT_EE);
+		BOZO_BENCH(RecTrace(pc));
 	}
 	else
 	{
@@ -2327,7 +2330,7 @@ static void recRecompile(const u32 startpc)
 
 	// compile breakpoints as individual blocks
 	const int n1 = isBreakpointNeeded(i);
-	const int n2 = isMemcheckNeeded(i);
+	const int n2 = BOZO_BENCH(MemchecksCutBlocks()) ? isMemcheckNeeded(i) : 0;
 	const int n = std::max<int>(n1, n2);
 	if (n != 0)
 	{
@@ -2340,7 +2343,7 @@ static void recRecompile(const u32 startpc)
 		BASEBLOCK* pblock = PC_GETBLOCK(i);
 
 		// stop before breakpoints
-		if (isBreakpointNeeded(i) != 0 || isMemcheckNeeded(i) != 0)
+		if (isBreakpointNeeded(i) != 0 || (BOZO_BENCH(MemchecksCutBlocks()) && isMemcheckNeeded(i) != 0))
 		{
 			s_nEndBlock = i;
 			break;

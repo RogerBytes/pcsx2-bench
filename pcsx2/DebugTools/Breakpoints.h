@@ -153,6 +153,8 @@ public:
 	static void ChangeMemCheckTotalHits(BreakPointCpu cpu, u32 start, u32 end, u32 totalHits);
 	static void ChangeMemCheckInstrumentation(BreakPointCpu cpu, u32 start, u32 end, bool enabled, const std::string& logFormat, bool continueOnHit);
 	static void ClearAllMemChecks();
+	static void AddMemCheckQuiet(BreakPointCpu cpu, u32 start, u32 end, MemCheckCondition cond, MemCheckResult result); // BOZO_BENCH: Bench/BenchBreakpoints.cpp
+	static void ClearAllMemChecksQuiet(); // BOZO_BENCH: Bench/BenchBreakpoints.cpp
 
 	static bool HandleMemCheckHit(BreakPointCpu cpu, u32 start, u32 end);
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 
 #include "common/Path.h"
 #include "common/StringUtil.h"
@@ -96,6 +97,7 @@ __ri void cpuException(u32 code, u32 bd)
 	bool errLevel2, checkStatus;
 	u32 offset = 0;
 
+	if ((code & 0x7C) == 0) BOZO_BENCH(KernelInterrupt());
     cpuRegs.branch = 0;		// Tells the interpreter that an exception occurred during a branch.
 	cpuRegs.CP0.n.Cause = code & 0xffff;
 
@@ -360,6 +362,7 @@ static bool cpuIntsEnabled(int Interrupt)
 // and the recompiler.  (moved here to help alleviate redundant code)
 __fi void _cpuEventTest_Shared()
 {
+	BOZO_BENCH(EventTest());
 	eeEventTestIsActive = true;
 	cpuRegs.nextEventCycle = cpuRegs.cycle + eeWaitCycles;
 	cpuRegs.lastEventCycle = cpuRegs.cycle;
@@ -369,6 +372,7 @@ __fi void _cpuEventTest_Shared()
 	// be able to read the value before the exception handler clears it).
 
 	uint mask = intcInterrupt() | dmacInterrupt();
+	if (BOZO_BENCH_EVENTS && (mask & 0x400)) BOZO_BENCH(IntcCheck(mask, cpuIntsEnabled(0x400)));
 	if (cpuIntsEnabled(mask))
 		cpuException(mask, cpuRegs.branch);
 

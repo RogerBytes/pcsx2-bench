@@ -4,6 +4,7 @@
 #define _PC_	// disables MIPS opcode macros.
 
 #include "R3000A.h"
+#include "Bench/Bench.h"
 #include "Common.h"
 #include "Sif.h"
 #include "IopHw.h"
@@ -39,6 +40,7 @@ static __fi bool WriteEEtoFifo()
 	}
 
 	sif1.fifo.write((u32*)ptag, writeSize << 2);
+	BOZO_BENCH(DmaRead(sif1ch.madr, writeSize << 4, "sif1", reinterpret_cast<const u32*>(ptag)));
 
 	sif1ch.madr += writeSize << 4;
 	hwDmacSrcTadrInc(sif1ch);

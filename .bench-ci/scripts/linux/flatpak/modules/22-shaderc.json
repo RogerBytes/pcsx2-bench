@@ -1,0 +1,51 @@
+{
+  "name": "shaderc",
+  "buildsystem": "cmake-ninja",
+  "builddir": true,
+  "config-opts": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DSHADERC_SKIP_TESTS=ON",
+    "-DSHADERC_SKIP_EXAMPLES=ON",
+    "-DSHADERC_SKIP_COPYRIGHT_CHECK=ON"
+  ],
+  "build-options": {
+    "strip": true
+  },
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/google/shaderc.git",
+      "commit": "a990be083b48bd2357fe0c2db553ca92ac125494"
+    },
+    {
+      "type": "archive",
+      "url": "https://github.com/KhronosGroup/glslang/archive/09a3ada069909a4d14d9a52567fff79a36237400.tar.gz",
+      "sha256": "f63246bf1587a7a473079465af5c97784ed278e165f94f1406bda38b86a7d902",
+      "dest": "third_party/glslang"
+    },
+    {
+      "type": "archive",
+      "url": "https://github.com/KhronosGroup/SPIRV-Headers/archive/ce4f29cd5a7b810166292fcf2bb0f7fb9918c60e.tar.gz",
+      "sha256": "afe2249c7e7245a5081d7f44f35abbbba72b3fb81d4fae12ed66fa620e5f50de",
+      "dest": "third_party/spirv-headers"
+    },
+    {
+      "type": "archive",
+      "url": "https://github.com/KhronosGroup/SPIRV-Tools/archive/893d515ff6a15780e0e08702984e839fe3833ddc.tar.gz",
+      "sha256": "f0ca942f325a99e17e02b769b5632b4868bb40c892f27bf7e596c3670b593044",
+      "dest": "third_party/spirv-tools"
+    },
+    {
+      "type": "patch",
+      "path": "../../../common/shaderc-changes.patch"
+    }
+  ],
+  "cleanup": [
+    "/bin",
+    "/include",
+    "/lib/*.a",
+    "/lib/*.la",
+    "/lib/cmake",
+    "/lib/pkgconfig"
+  ]
+}

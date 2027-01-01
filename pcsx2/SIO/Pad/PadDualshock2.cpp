@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "SIO/Pad/PadDualshock2.h"
+#include "Bench/Bench.h"
 #include "SIO/Pad/Pad.h"
 #include "SIO/Sio.h"
 #include "SIO/Sio0.h"
@@ -945,6 +946,7 @@ u8 PadDualshock2::SendCommandByte(u8 commandByte)
 			}
 
 			ret = this->isInConfig ? static_cast<u8>(Pad::Mode::CONFIG) : static_cast<u8>(this->currentMode);
+			BOZO_BENCH(PadCommand(this, this->unifiedSlot, commandByte, ret, this->currentCommand == Pad::Command::POLL));
 			break;
 		case 2:
 			ret = 0x5a;

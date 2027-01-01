@@ -3,7 +3,6 @@ name: Application Bug Report
 description: Found a problem with the application itself (ie. bad file path handling, UX issue)? Help us improve it.
 title: "[BUG]: "
 labels: [Bug]
-type: Bug
 # assignees:
 #   - octocat
 body:
@@ -20,8 +19,6 @@ body:
         Please make an effort to make sure your issue isn't already reported.
 
         Do not create issues involving software piracy of BIOS or ISO files, our rules specifically prohibit this and your issue will be closed.
-
-        If you are reporting a hardware accuracy issue, please provide a PS2 test executable to reproduce the issue and verify any potential fixes.
 
         ### Please Avoid Issues Pertaining to the Following:
         - We are **not** accepting bug reports for **PSX mode** at this time.

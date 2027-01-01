@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 #include "GS.h"
 #include "Gif_Unit.h"
 #include "Vif_Dma.h"
@@ -475,6 +476,7 @@ void GIFdma()
 
 void dmaGIF()
 {
+	BOZO_BENCH(DmaDigest("gif", gifch.chcr.MOD == CHAIN_MODE, gifch.madr, gifch.qwc, gifch.tadr, true));
 	// DevCon.Warning("dmaGIFstart chcr = %lx, madr = %lx, qwc  = %lx\n tadr = %lx, asr0 = %lx, asr1 = %lx", gifch.chcr._u32, gifch.madr, gifch.qwc, gifch.tadr, gifch.asr0, gifch.asr1);
 
 	gif.gspath3done = false; // For some reason this doesn't clear? So when the system starts the thread, we will clear it :)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "Common.h"
+#include "Bench/Bench.h"
 
 #include "SPR.h"
 #include "VUmicro.h"
@@ -139,6 +140,7 @@ int  _SPR0chain()
 		// the cycle delay out of the way before the end.
 		partialqwc = std::min(spr0ch.qwc, 0x400 - ((spr0ch.sadr & 0x3fff) >> 4));
 		memcpy_from_spr((u8*)pMem, spr0ch.sadr, partialqwc*16);
+		BOZO_BENCH(DmaWriteFromSpr(spr0ch.madr, partialqwc * 16, spr0ch.sadr));
 
 		// Clear VU mem also!
 		TestClearVUs(spr0ch.madr, partialqwc, true);
