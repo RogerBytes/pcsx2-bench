@@ -10,6 +10,9 @@
 #include "Common.h"
 #include "Memory.h"
 #include "R5900.h"
+#include "R3000A.h"
+#include "Counters.h"
+#include "IopCounters.h"
 #include "VMManager.h"
 #include "Config.h"
 #include "Input/InputManager.h"
@@ -83,6 +86,58 @@ namespace BozoBench
 	// done again after a load) the hold asked at the vsync's start, made at the end of the event test, when nothing of
 	// it is left: a state saved there is where a loaded run resumes. Needs proper testing beside the old hold point.
 	static bool s_hold_asked = false;
+
+	// (02/01/2027, B139-B144: a run from a loaded state not the run that saved it, the game's timer reads a few cycles
+	// off one vsync later) a load recomputes the counters' next events (cpuRcntSet) and runs an IOP counters' update
+	// (psxRcntUpdate) at the moment of the load, which the saving run never did there: the counters, their next event
+	// and the EE's and IOP's next event cycles as the state saved them, put back once the load is done. Needs proper
+	// testing: a state saved, loaded and saved again must then hold the same values.
+	static bool s_load_kept = false, s_psx_load_kept = false;
+	static SyncCounter s_hsync, s_vsync;
+	static u64 s_next_start, s_next_event;
+	static s32 s_next_delta;
+	static psxCounter s_psx_counters[NUM_COUNTERS];
+	static u64 s_psx_next_start, s_psx_next_event;
+	static s32 s_psx_next_delta;
+
+	void RcntLoadKeep()
+	{
+		s_hsync = hsyncCounter;
+		s_vsync = vsyncCounter;
+		s_next_start = nextStartCounter;
+		s_next_delta = nextDeltaCounter;
+		s_next_event = cpuRegs.nextEventCycle;
+		s_load_kept = true;
+	}
+
+	void PsxRcntLoadKeep()
+	{
+		std::memcpy(s_psx_counters, psxCounters, sizeof(s_psx_counters));
+		s_psx_next_start = psxNextStartCounter;
+		s_psx_next_delta = psxNextDeltaCounter;
+		s_psx_next_event = psxRegs.iopNextEventCycle;
+		s_psx_load_kept = true;
+	}
+
+	void LoadRestore()
+	{
+		if (s_load_kept)
+		{
+			hsyncCounter = s_hsync;
+			vsyncCounter = s_vsync;
+			nextStartCounter = s_next_start;
+			nextDeltaCounter = s_next_delta;
+			cpuRegs.nextEventCycle = s_next_event;
+		}
+		if (s_psx_load_kept)
+		{
+			std::memcpy(psxCounters, s_psx_counters, sizeof(s_psx_counters));
+			psxNextStartCounter = s_psx_next_start;
+			psxNextDeltaCounter = s_psx_next_delta;
+			psxRegs.iopNextEventCycle = s_psx_next_event;
+		}
+		s_load_kept = s_psx_load_kept = false;
+	}
 
 	void VSyncHoldAsk()
 	{

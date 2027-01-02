@@ -40,6 +40,7 @@
 
 #include "IconsFontAwesome.h"
 #include "fmt/format.h"
+#include "Bench/Bench.h"
 
 #include <csetjmp>
 #include <png.h>
@@ -85,6 +86,7 @@ static void PostLoadPrep()
 
 	if (VMManager::Internal::HasBootedELF())
 		R5900SymbolImporter.OnElfLoadedInMemory();
+	BOZO_BENCH(LoadRestore());
 }
 
 // --------------------------------------------------------------------------------------

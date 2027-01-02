@@ -260,6 +260,18 @@
   "gap": 0
  },
  {
+  "file": "pcsx2/Counters.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(RcntLoadKeep());",
+   "\tif (IsLoading())"
+  ],
+  "after": [
+   "if (IsLoading())"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
   "file": "pcsx2/DebugTools/Breakpoints.h",
   "lines": [
    "\tstatic void AddMemCheckQuiet(BreakPointCpu cpu, u32 start, u32 end, MemCheckCondition cond, MemCheckResult result); // BOZO_BENCH: Bench/BenchBreakpoints.cpp",
@@ -325,6 +337,29 @@
   "after": [
    "void hwDmacIrq(int n)",
    "{"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/IopCounters.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"CDVD/CDVD.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/IopCounters.cpp",
+  "lines": [
+   "\t\tBOZO_BENCH(PsxRcntLoadKeep());",
+   "\tif (IsLoading())"
+  ],
+  "after": [
+   "if (IsLoading())"
   ],
   "nth": 0,
   "gap": 0
@@ -594,6 +629,28 @@
   ],
   "after": [
    "Cores[core].Voices[vc].ADSR.Release();"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SaveState.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"fmt/format.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/SaveState.cpp",
+  "lines": [
+   "\tBOZO_BENCH(LoadRestore());"
+  ],
+  "after": [
+   "R5900SymbolImporter.OnElfLoadedInMemory();"
   ],
   "nth": 0,
   "gap": 0

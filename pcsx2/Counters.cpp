@@ -1050,6 +1050,8 @@ bool SaveStateBase::rcntFreeze()
 	Freeze(gsIsInterlaced);
 
 	if (IsLoading())
+		BOZO_BENCH(RcntLoadKeep());
+	if (IsLoading())
 		cpuRcntSet();
 
 	return IsOkay();

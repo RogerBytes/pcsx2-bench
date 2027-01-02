@@ -14,6 +14,7 @@
 #include "IopHw.h"
 #include "IopDma.h"
 #include "CDVD/CDVD.h"
+#include "Bench/Bench.h"
 
 #include <math.h>
 
@@ -804,6 +805,8 @@ bool SaveStateBase::psxRcntFreeze()
 	if (!IsOkay())
 		return false;
 
+	if (IsLoading())
+		BOZO_BENCH(PsxRcntLoadKeep());
 	if (IsLoading())
 		psxRcntUpdate();
 
