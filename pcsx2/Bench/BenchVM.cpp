@@ -21,6 +21,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstring>
+#include <cstdlib>
 #include <thread>
 
 namespace BozoBench
@@ -149,6 +150,16 @@ namespace BozoBench
 		if (!s_hold_asked)
 			return;
 		s_hold_asked = false;
+		// (02/01/2027, B148: a run from a loaded state 925 words apart from the run that saved it 500 vsyncs later; the
+		// same run with its compiled code thrown away at the state's vsync, 4 words) BENCH_CLEAR_EVERY=N: the compiled
+		// code thrown away at every vsync multiple of N, in every run, before the hold (a state saved then loaded
+		// resumes as the run that saved it: a load throws it away too). Needs proper testing.
+		static const u32 clear_every = [] {
+			const char* e = std::getenv("BENCH_CLEAR_EVERY");
+			return e ? static_cast<u32>(std::strtoul(e, nullptr, 10)) : 0u;
+		}();
+		if (clear_every && (g_FrameCount % clear_every) == 0)
+			VMManager::Internal::ClearCPUExecutionCaches();
 		VSyncHold();
 	}
 
