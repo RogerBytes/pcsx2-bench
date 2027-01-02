@@ -120,6 +120,12 @@ namespace BozoBench
 		s_psx_load_kept = true;
 	}
 
+	bool ReplayKeptOnLoad(bool replaying)
+	{
+		static const bool cut = [] { const char* e = std::getenv("BENCH_REPLAY_CUT"); return e && *e && *e != '0'; }();
+		return replaying && !cut;
+	}
+
 	void LoadRestore()
 	{
 		if (s_load_kept)

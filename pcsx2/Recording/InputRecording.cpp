@@ -17,6 +17,7 @@ bool SaveStateBase::InputRecordingFreeze()
 }
 
 #include "InputRecording.h"
+#include "Bench/Bench.h"
 
 #include "InputRecordingControls.h"
 #include "Utilities/InputRecordingLogger.h"
@@ -367,9 +368,12 @@ void InputRecording::adjustFrameCounterOnReRecord(u32 newFrameCounter)
 	{
 		getControls().setReplayMode();
 	}
+	const u32 bench_total = m_file.getTotalFrames();
 	m_frame_counter = newFrameCounter - m_starting_frame;
 	m_frame_counter_stateless--;
 	m_file.setTotalFrames(m_frame_counter);
+	if (BOZO_BENCH(ReplayKeptOnLoad(m_controls.isReplaying())))
+		m_file.setTotalFrames(bench_total);
 	InformGSThread();
 }
 

@@ -68,6 +68,10 @@ namespace BozoBench
 	void RcntLoadKeep();
 	void PsxRcntLoadKeep();
 	void LoadRestore();
+	// (02/01/2027, B162) a state loaded while a recording is replayed: PCSX2 cuts the recording at the loaded frame (a
+	// re-record), so the run goes on with no recorded input (the first press after the state never made). True: the
+	// recording kept whole, the replay going on from the loaded frame (BENCH_REPLAY_CUT=1: PCSX2's own behaviour)
+	bool ReplayKeptOnLoad(bool replaying);
 	void VSyncOnCPUThread();
 
 	// Pad (PadDualshock2.cpp).

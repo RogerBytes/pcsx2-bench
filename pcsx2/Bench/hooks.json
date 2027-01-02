@@ -511,6 +511,44 @@
   "gap": 0
  },
  {
+  "file": "pcsx2/Recording/InputRecording.cpp",
+  "lines": [
+   "#include \"Bench/Bench.h\""
+  ],
+  "after": [
+   "#include \"InputRecording.h\""
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Recording/InputRecording.cpp",
+  "lines": [
+   "\tconst u32 bench_total = m_file.getTotalFrames();"
+  ],
+  "after": [
+   "else if (newFrameCounter == 0 && getControls().isRecording())",
+   "{",
+   "getControls().setReplayMode();",
+   "}"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
+  "file": "pcsx2/Recording/InputRecording.cpp",
+  "lines": [
+   "\tif (BOZO_BENCH(ReplayKeptOnLoad(m_controls.isReplaying())))",
+   "\t\tm_file.setTotalFrames(bench_total);"
+  ],
+  "after": [
+   "m_frame_counter_stateless--;",
+   "m_file.setTotalFrames(m_frame_counter);"
+  ],
+  "nth": 0,
+  "gap": 0
+ },
+ {
   "file": "pcsx2/SIO/Pad/PadDualshock2.cpp",
   "lines": [
    "#include \"Bench/Bench.h\""
