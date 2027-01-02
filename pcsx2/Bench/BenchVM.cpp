@@ -78,6 +78,25 @@ namespace BozoBench
 		return held;
 	}
 
+	// (02/01/2027, B130-B137: a run from a state not the run that saved it, 12 words apart one vsync later, the game's
+	// timer reads off; a state saved while held inside rcntUpdate, the rest of that update and of the event test not
+	// done again after a load) the hold asked at the vsync's start, made at the end of the event test, when nothing of
+	// it is left: a state saved there is where a loaded run resumes. Needs proper testing beside the old hold point.
+	static bool s_hold_asked = false;
+
+	void VSyncHoldAsk()
+	{
+		s_hold_asked = true;
+	}
+
+	void VSyncHoldAsked()
+	{
+		if (!s_hold_asked)
+			return;
+		s_hold_asked = false;
+		VSyncHold();
+	}
+
 	void VSyncHold()
 	{
 		// after a hold, the pad's input polled again (the bench's presses set while held). (01/01/2027, B059/B060: the

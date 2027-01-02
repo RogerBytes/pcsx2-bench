@@ -251,7 +251,7 @@
  {
   "file": "pcsx2/Counters.cpp",
   "lines": [
-   "\t\tBOZO_BENCH(VSyncHold());"
+   "\t\tBOZO_BENCH(VSyncHoldAsk());"
   ],
   "after": [
    "hsyncCounter.deltaCycles += vSyncInfo.hSyncError;"
@@ -441,6 +441,17 @@
   ],
   "nth": 0,
   "gap": 0
+ },
+ {
+  "file": "pcsx2/R5900.cpp",
+  "lines": [
+   "\tBOZO_BENCH(VSyncHoldAsked());"
+  ],
+  "after": [
+   "cpuSetNextEvent(nextStartCounter, nextDeltaCounter);"
+  ],
+  "nth": 0,
+  "gap": 1
  },
  {
   "file": "pcsx2/R5900OpcodeImpl.cpp",

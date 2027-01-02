@@ -619,7 +619,7 @@ __fi void rcntUpdate_vSync()
 
 		// Accumulate hsync rounding errors:
 		hsyncCounter.deltaCycles += vSyncInfo.hSyncError;
-		BOZO_BENCH(VSyncHold());
+		BOZO_BENCH(VSyncHoldAsk());
 
 #ifdef VSYNC_DEBUG
 		vblankinc++;

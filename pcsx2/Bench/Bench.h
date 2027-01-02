@@ -60,6 +60,8 @@ namespace BozoBench
 
 	// Vsync (Counters.cpp, VMManager.cpp).
 	void VSyncStart();
+	void VSyncHoldAsk();   // the vsync's start: a hold asked for the end of this event test
+	void VSyncHoldAsked(); // the end of the event test (R5900.cpp): the hold asked made there
 	void VSyncHold();
 	void VSyncOnCPUThread();
 

@@ -459,6 +459,7 @@ __fi void _cpuEventTest_Shared()
 	// Apply vsync and other counter nextCycles
 	cpuSetNextEvent(nextStartCounter, nextDeltaCounter);
 
+	BOZO_BENCH(VSyncHoldAsked());
 	eeEventTestIsActive = false;
 }
 
