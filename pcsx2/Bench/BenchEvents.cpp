@@ -5,6 +5,7 @@
 // was written inline in PCSX2's files before (the bench's fork up to 01/01/2027); moved here unchanged, same text.
 
 #include "Bench/Bench.h"
+#include "Bench/BenchWatch.h"
 
 #include "Common.h"
 #include "CDVD/CDVD.h"
@@ -241,6 +242,12 @@ namespace BozoBench
 
 	void VSyncStart()
 	{
+		// (02/01/2027, B102: a window's trace cut at 118 784 bytes, PCSX2 stopped by the bench with its last megabyte
+		// of lines still buffered) the trace written out at each vsync: a stopped run keeps every vsync it traced
+		if (g_trace_log)
+			std::fflush(g_trace_log);
+		if (g_watch_log)
+			std::fflush(g_watch_log);
 		if (g_event_log) // (25/12) each vsync's IOP cycle: where the game's polls of a disc read's end fall
 			std::fprintf(g_event_log, "frame %u vsync iop %u ee %u snd %llu\n", static_cast<u32>(g_FrameCount), psxRegs.cycle, cpuRegs.cycle,
 				static_cast<unsigned long long>(s_sound_samples));
